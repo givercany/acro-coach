@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>아크로 자세 코치</title>
-<meta name="claude:search" content="백텀블링·앞공중·옆돌기·로조에프·핸드스프링 동작을 골라 찍으면 핵심 장면을 자동으로 찾아 무엇이 문제인지와 고치는 방법, 연습법을 알려 주는 자세 코치 앱. 장면마다 통과·고쳐요 표시, 고칠 관절에 빨간 동그라미와 초록 점선 목표 자세, 느린 재생으로 다시 보기, 다시 찍으면 지난번과 비교. 베이지와 테라코타 색의 모바일 앱. 동작 분석, 폼 교정, 체조 코칭.">
+<meta name="claude:search" content="바로 찍고 최근 3번을 비교하거나 상세 분석을 고를 수 있는, 백텀블링·앞공중·옆돌기·로조에프·핸드스프링 동작을 골라 찍으면 핵심 장면을 자동으로 찾아 무엇이 문제인지와 고치는 방법, 연습법을 알려 주는 자세 코치 앱. 장면마다 통과·고쳐요 표시, 고칠 관절에 빨간 동그라미와 초록 점선 목표 자세, 느린 재생으로 다시 보기, 다시 찍으면 지난번과 비교. 베이지와 테라코타 색의 모바일 앱. 동작 분석, 폼 교정, 체조 코칭.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
 <style>
 /* 찍기 → 자동 분석 → 고칠 점. 한 화면에 한 가지 일 */
@@ -41,6 +41,27 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
 <body>
 
 <style>
+.modes{margin-top:26px;display:flex;flex-direction:column;gap:12px}
+.mode{display:flex;gap:16px;align-items:flex-start;text-align:left;width:100%;background:var(--surface);border:2px solid var(--line);border-radius:22px;padding:20px 18px;cursor:pointer}
+.mode:hover{border-color:var(--accent)}
+.mode .ic{flex:none;width:52px;height:52px;border-radius:16px;background:var(--soft);color:var(--accent);display:grid;place-items:center;font-size:24px;font-weight:800}
+.mode b{display:block;font-size:20px;line-height:1.35;color:var(--ink)}
+.mode span{display:block;margin-top:4px;color:var(--muted);font-size:15px}
+.mode em{display:inline-block;margin-top:10px;font-style:normal;font-size:13px;font-weight:700;color:var(--accent);background:var(--soft);border-radius:999px;padding:3px 10px}
+</style>
+<section class="scr on" id="sHome">
+  <div class="wrap">
+    <h1>어떻게 볼까요?</h1>
+    <p class="sub">눌러서 고르면 바로 카메라가 켜져요.</p>
+    <div class="modes">
+      <button class="mode" data-mode="quick"><span class="ic">1</span><span><b>바로 찍고 비교</b><span>찍자마자 결과를 보고, 최근 3번을 나란히 비교해요.</span><em>연습 중에 빠르게</em></span></button>
+      <button class="mode" data-mode="detail"><span class="ic">2</span><span><b>상세 분석</b><span>장면마다 무엇이 문제인지, 어떻게 고칠지 모두 알려 줘요.</span><em>하나를 꼼꼼하게</em></span></button>
+    </div>
+    <p class="sub" style="margin-top:22px;font-size:14px">처음 배우는 아이 기준으로, 크게 틀린 것만 짚어요.</p>
+  </div>
+</section>
+
+<style>
 #sCam{position:relative;background:#0e0b09;color:#f4ebde}
 #cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .frame{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:min(62vw,300px);aspect-ratio:9/16;border:3px dashed rgb(255 255 255/.75);border-radius:22px;pointer-events:none}
@@ -52,6 +73,8 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
 .moves.dark button{background:rgb(0 0 0/.35);border-color:rgb(255 255 255/.35);color:#fff}
 .moves.dark button[aria-pressed="true"]{background:#fff;color:#2b211a;border-color:#fff}
 .frame{top:52%}
+.home{border:0;background:none;color:var(--muted);font-size:15px;font-weight:600;cursor:pointer;padding:8px 0;align-self:flex-start}
+.home.dark{position:absolute;z-index:2;left:12px;bottom:calc(150px + env(safe-area-inset-bottom,0px));color:#fff;background:rgb(0 0 0/.35);border-radius:999px;padding:8px 14px;font-size:14px}
 #rec{font-variant-numeric:tabular-nums;font-weight:700;background:#d23b2c;color:#fff;border-radius:8px;padding:3px 12px}
 .cambot{position:absolute;left:0;right:0;bottom:0;padding:24px 20px calc(22px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:12px;background:linear-gradient(transparent,rgb(0 0 0/.65));z-index:1}
 #camHint{margin:0;font-size:16px;font-weight:600;text-align:center}
@@ -64,6 +87,7 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
 <section class="scr" id="sCam">
   <video id="cam" playsinline muted autoplay></video>
   <div class="frame"><span>몸 전체가 이 안에 들어오게</span></div>
+  <button class="home dark" aria-label="처음 화면으로">← <span id="modeName">바로 찍고 비교</span></button>
   <div class="camtop"><div class="moves dark" role="group" aria-label="찍을 동작"></div><span id="rec" hidden>0.0초</span></div>
   <div class="cambot">
     <p id="camHint">옆에서 찍고, 착지까지 끝나면 다시 눌러요</p>
@@ -79,8 +103,9 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
 .steps0 small{display:block;color:var(--muted);font-size:14px}
 </style>
 <!-- 1-1. 카메라를 못 쓸 때 -->
-<section class="scr on" id="sPick">
+<section class="scr" id="sPick">
   <div class="wrap">
+    <button class="home">← 처음 화면</button>
     <h1>내 동작을 찍으면<br>고칠 점을 알려 줘요</h1>
     <p class="sub">어떤 동작인지 먼저 골라 주세요.</p>
     <div class="moves" role="group" aria-label="찍을 동작" style="margin-top:18px"></div>
@@ -181,9 +206,59 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 .note{margin:18px 0 0;font-size:13px;color:var(--muted)}
 </style>
+<style>
+.qhead{display:flex;flex-direction:column;gap:8px}
+.tries{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
+.try{border:2px solid var(--line);background:var(--surface);border-radius:16px;padding:10px 8px;text-align:center;cursor:pointer}
+.try.now{border-color:var(--accent)}
+.try.empty{border-style:dashed;cursor:default;color:var(--muted)}
+.try small{display:block;font-size:13px;font-weight:700;color:var(--muted)}
+.try b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.try i{display:block;font-style:normal;font-size:12px;color:var(--muted)}
+.one{margin-top:18px;background:var(--surface);border:2px solid var(--accent);border-radius:22px;padding:16px;display:grid;grid-template-columns:38% 1fr;gap:14px;align-items:start}
+.one canvas{width:100%;aspect-ratio:3/4;border-radius:14px;background:#16110d}
+.one small{display:block;font-size:13px;font-weight:700;color:var(--accent)}
+.one h3{margin:4px 0 0;font-size:20px;line-height:1.35;text-wrap:balance}
+.one p{margin:8px 0 0;font-size:14px;color:var(--muted)}
+.one.good{grid-template-columns:1fr;border-color:var(--good);text-align:center}
+.tbl{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:6px 12px}
+.tbl table{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th{font-size:13px;color:var(--muted);font-weight:600;padding:8px 2px;text-align:center}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl td{padding:9px 2px;border-top:1px solid var(--line);text-align:center}
+.tbl .now{background:var(--soft)}
+.mk{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;font-size:14px;font-weight:800}
+.mk.ok{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good)}
+.mk.s1{background:color-mix(in srgb,var(--mid) 18%,transparent);color:var(--mid)}
+.mk.s2{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.mk.na{color:var(--muted)}
+.tkey{margin:8px 0 2px;font-size:12px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap}
+.btnrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btnrow .btn{min-height:48px;font-size:15px}
+</style>
+<!-- 3-1. 바로 비교 결과 -->
+<section class="scr" id="sQuick">
+  <div class="wrap">
+    <button class="home">← 처음 화면</button>
+    <div class="qhead">
+      <h1 id="qTitle">2번째 · 7개 중 5개 통과</h1>
+      <div class="chips" id="qChips"></div>
+    </div>
+    <div class="flow" id="qFlow"></div>
+    <div id="qOne"></div>
+    <div class="tries" id="tries"></div>
+    <div class="tbl" id="qTbl"></div>
+    <div class="btnrow" style="margin-top:14px"><button class="btn two" id="qDetail">이번 것 자세히 보기</button><button class="btn two" id="qReset">기록 지우기</button></div>
+    <div class="cta">
+      <button class="btn" id="qNext">다음 찍기</button>
+    </div>
+  </div>
+</section>
+
 <!-- 3. 결과 -->
 <section class="scr" id="sRes">
   <div class="wrap">
+    <button class="home" id="resBack">← 처음 화면</button>
     <div class="verdict">
       <button class="movetag" id="moveTag">백텀블링 기준 · 바꾸기</button>
       <h1 id="rTitle">고칠 점이 2개 있어요</h1>
@@ -193,6 +268,7 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
     <div class="flow" id="flow"></div>
     <p class="praise" id="praise" hidden></p>
     <div class="issues" id="issues"></div>
+    <div class="tbl" id="checklist"></div>
 
     <div class="player" id="player">
       <h2>느리게 다시 보기</h2>
@@ -408,43 +484,43 @@ const frameAt = t => D.frames[clamp(Math.round(t * FPS), 0, D.frames.length - 1)
 /* ---------- 동작별 장면과 점검 기준 (처음 배우는 아이 기준: 크게 틀린 것만 짚는다) ---------- */
 // goal: 목표 자세를 그리는 방법. type knee/arm/elbow/hip 은 그 관절 각도를 target 으로 돌려 그리고, lean 은 상체를 세우고, up 은 몸을 위로 올려 그린다.
 const C = {
-  prepKnee: m => ({ m, key: 'knee', joints: [25, 26],
+  prepKnee: m => ({ m, label: '준비 무릎', key: 'knee', joints: [25, 26],
     judge: x => x > 158 ? ['hi', 2] : x > 145 ? ['hi', 1] : x < 60 ? ['lo', 1] : null,
     good: '준비할 때 무릎을 알맞게 굽혔어요',
     hi: { prob: '준비할 때 무릎이 거의 펴져 있어요', fix: '엉덩이를 뒤로 빼며 더 앉아요', why: '스프링처럼 꾹 눌러야 높이 튀어 올라요', drill: '의자에 앉듯 무릎 굽혀 3초 버티기 × 5번', goal: { type: 'knee', target: 115 } },
     lo: { prob: '준비할 때 너무 깊이 앉았어요', fix: '의자에 걸터앉는 높이까지만 앉아요', why: '너무 깊으면 일어나는 데 힘을 다 써요', drill: '거울 보며 같은 깊이로 앉았다 튀어 오르기 × 10번', goal: { type: 'knee', target: 110 } } }),
-  legsStraight: (m, words) => ({ m, key: 'knee', joints: [25, 26, 27, 28],
+  legsStraight: (m, words) => ({ m, label: words.label || '다리 펴기', key: 'knee', joints: [25, 26, 27, 28],
     judge: x => x < 110 ? ['lo', 2] : x < 135 ? ['lo', 1] : null,
     good: words.good, lo: { ...words, goal: { type: 'knee', target: 172 } } }),
-  armsUp: (m, words) => ({ m, key: 'arm', joints: [13, 14, 15, 16],
+  armsUp: (m, words) => ({ m, label: words.label || '팔 올리기', key: 'arm', joints: [13, 14, 15, 16],
     judge: x => x < 90 ? ['lo', 2] : x < 120 ? ['lo', 1] : null,
     good: words.good, lo: { ...words, goal: { type: 'arm', target: 168 } } }),
-  armsStraight: m => ({ m, key: 'elbow', joints: [13, 14],
+  armsStraight: m => ({ m, label: '팔 쭉 펴기', key: 'elbow', joints: [13, 14],
     judge: x => x < 120 ? ['lo', 2] : x < 145 ? ['lo', 1] : null,
     good: '손 짚을 때 팔을 쭉 폈어요',
     lo: { prob: '손 짚을 때 팔이 굽혀졌어요', fix: '팔꿈치를 쭉 펴고 바닥을 밀어요', why: '팔이 굽으면 머리가 바닥에 가까워져 위험해요', drill: '벽에 다리 올리고 팔 쭉 펴서 10초 버티기 × 3번', goal: { type: 'elbow', target: 172 } } }),
-  height: m => ({ m, joints: [23, 24], get: () => { const a = val(D.m.prep, 'hipY'), b = val(D.m.peak, 'hipY'); return a == null || b == null ? null : (a - b) / D.m.torso; },
+  height: m => ({ m, label: '높이', joints: [23, 24], get: () => { const a = val(D.m.prep, 'hipY'), b = val(D.m.peak, 'hipY'); return a == null || b == null ? null : (a - b) / D.m.torso; },
     air: true, judge: x => x < 0.45 ? ['lo', 2] : x < 0.7 ? ['lo', 1] : null,
     good: '충분히 높이 떴어요',
     lo: { prob: '높이가 낮아요', fix: '바닥을 더 세게 밀어 높이 떠요', why: '높이 떠야 몸을 돌릴 시간이 생겨요', drill: '제자리 높이뛰기 × 10번, 뛸 때마다 손으로 머리 위 하늘 찍기', goal: { type: 'up', target: 0.9 } } }),
-  tuck: m => ({ m, key: 'hipAng', joints: [25, 26], air: true,
+  tuck: m => ({ m, label: '몸 말기', key: 'hipAng', joints: [25, 26], air: true,
     judge: x => x > 120 ? ['hi', 2] : x > 95 ? ['hi', 1] : null,
     good: '공중에서 몸을 작게 말았어요',
     hi: { prob: '공중에서 몸이 덜 말렸어요', fix: '무릎을 가슴으로 꽉 당겨요', why: '몸을 작게 말수록 빨리 돌 수 있어요', drill: '누워서 무릎을 가슴으로 껴안고 5초 버티기 × 5번', goal: { type: 'hip', target: 55 } } }),
-  bodyLine: m => ({ m, key: 'hipAng', joints: [23, 24],
+  bodyLine: m => ({ m, label: '몸 일자', key: 'hipAng', joints: [23, 24],
     judge: x => x < 120 ? ['lo', 2] : x < 145 ? ['lo', 1] : null,
     good: '거꾸로 섰을 때 몸이 곧게 뻗었어요',
     lo: { prob: '거꾸로 섰을 때 엉덩이가 접혔어요', fix: '배에 힘을 주고 몸을 일자로 쭉 펴요', why: '몸이 곧아야 힘이 끊기지 않고 넘어가요', drill: '벽 물구나무로 몸 일자 만들기 10초 × 3번 (어른이 옆에서)', goal: { type: 'hip', target: 175 } } }),
-  overTop: m => ({ m, key: 'lean', joints: [27, 28],
+  overTop: m => ({ m, label: '다리 하늘로', key: 'lean', joints: [27, 28],
     judge: x => x < 130 ? ['lo', 2] : x < 150 ? ['lo', 1] : null,
     good: '다리를 하늘 높이 넘겼어요',
     lo: { prob: '다리가 하늘까지 올라가지 않았어요', fix: '다리를 차올려 하늘을 향하게 넘겨요', why: '다리가 높이 지나가야 동작이 커지고 착지가 편해요', drill: '벽에 손 짚고 다리 하나씩 하늘로 차올리기 × 10번' } }),
-  landKnee: m => ({ m, key: 'knee', joints: [25, 26], land: true,
+  landKnee: m => ({ m, label: '착지 쿠션', key: 'knee', joints: [25, 26], land: true,
     judge: x => x > 174 ? ['hi', 2] : x > 168 ? ['hi', 1] : x < 70 ? ['lo', 2] : x < 85 ? ['lo', 1] : null,
     good: '착지할 때 무릎으로 충격을 잘 받았어요',
     hi: { prob: '착지할 때 다리가 뻣뻣했어요', fix: '발이 닿는 순간 무릎을 살짝 굽혀요', why: '무릎이 쿠션이 되어 발목과 허리를 지켜 줘요', drill: '낮은 계단 한 칸에서 내려와 무릎 굽혀 착지 × 10번', goal: { type: 'knee', target: 135 } },
     lo: { prob: '착지할 때 너무 주저앉았어요', fix: '다리에 힘을 주고 살짝만 굽혀 버텨요', why: '버텨야 바로 일어설 수 있어요', drill: '점프하고 살짝 굽힌 자세에서 딱 멈추기 × 10번', goal: { type: 'knee', target: 125 } } }),
-  landChest: (m, hard, soft) => ({ m, key: 'lean', joints: [11, 12], land: true,
+  landChest: (m, hard, soft) => ({ m, label: '가슴 세우기', key: 'lean', joints: [11, 12], land: true,
     judge: x => x > hard ? ['hi', 2] : x > soft ? ['hi', 1] : null,
     good: '착지할 때 가슴을 잘 세웠어요',
     hi: { prob: '착지할 때 몸이 앞으로 많이 숙여졌어요', fix: '착지하며 가슴을 들고 앞을 봐요', why: '상체가 숙여지면 앞으로 넘어지기 쉬워요', drill: '점프 후 착지하며 두 팔을 앞으로 뻗고 가슴 들기 × 10번', goal: { type: 'lean', target: 15 } } }),
@@ -461,17 +537,24 @@ const MOVES = {
     C.armsUp('take', { good: '뛸 때 팔을 위로 뻗었어요', prob: '뛸 때 팔이 위로 덜 뻗어졌어요', fix: '팔을 하늘로 쭉 뻗으며 뛰어요', why: '팔을 위로 뻗어야 몸이 먼저 떠오르고 돌 수 있어요', drill: '팔을 하늘로 뻗으며 점프 후 손바닥 맞대기 × 10번' }),
     C.height('peak'), C.tuck('peak'), C.landKnee('land'), C.landChest('land', 75, 55)] },
   cart: { name: '옆돌기·로조에프', short: '옆돌기', kind: 'invert', scenes: { start: '출발', inv: '거꾸로', land: '착지' }, checks: [
-    C.armsUp('start', { good: '팔을 귀 옆에 붙이고 출발했어요', prob: '출발할 때 팔이 내려가 있어요', fix: '팔을 귀 옆에 붙이고 출발해요', why: '팔이 먼저 올라가 있어야 손을 멀리 짚을 수 있어요', drill: '팔 귀 옆에 붙이고 한 발 내딛기 × 10번' }),
+    C.armsUp('start', { label: '출발 팔', good: '팔을 귀 옆에 붙이고 출발했어요', prob: '출발할 때 팔이 내려가 있어요', fix: '팔을 귀 옆에 붙이고 출발해요', why: '팔이 먼저 올라가 있어야 손을 멀리 짚을 수 있어요', drill: '팔 귀 옆에 붙이고 한 발 내딛기 × 10번' }),
     C.armsStraight('inv'),
     C.legsStraight('inv', { good: '거꾸로일 때 다리를 쭉 폈어요', prob: '거꾸로일 때 다리가 굽혀졌어요', fix: '무릎을 쭉 펴고 발끝까지 뻗어요', why: '다리가 곧아야 바퀴처럼 크게 돌아요', drill: '바닥에 그은 선 위에서 다리 쭉 펴고 옆돌기 × 5번' }),
     C.overTop('inv'), C.landChest('land', 65, 45)] },
   spring: { name: '핸드스프링(앞·뒤)', short: '핸드스프링', kind: 'invert', scenes: { start: '출발', inv: '손 짚기', land: '착지' }, checks: [
-    C.armsUp('start', { good: '팔을 귀 옆에 붙이고 출발했어요', prob: '출발할 때 팔이 내려가 있어요', fix: '팔을 귀 옆에 붙이고 출발해요', why: '팔과 몸이 일자여야 바닥을 세게 밀어낼 수 있어요', drill: '팔 귀 옆에 붙이고 서서 10초 버티기 × 3번' }),
+    C.armsUp('start', { label: '출발 팔', good: '팔을 귀 옆에 붙이고 출발했어요', prob: '출발할 때 팔이 내려가 있어요', fix: '팔을 귀 옆에 붙이고 출발해요', why: '팔과 몸이 일자여야 바닥을 세게 밀어낼 수 있어요', drill: '팔 귀 옆에 붙이고 서서 10초 버티기 × 3번' }),
     C.armsStraight('inv'),
-    C.armsUp('inv', { good: '손 짚을 때 어깨를 활짝 열었어요', prob: '손 짚을 때 어깨가 닫혀 있어요', fix: '팔과 몸이 일자가 되게 어깨를 열어요', why: '어깨가 열려야 손으로 바닥을 튕겨 낼 수 있어요', drill: '벽에 등 대고 팔을 귀 옆으로 쭉 올려 붙이기 10초 × 3번' }),
+    C.armsUp('inv', { label: '어깨 열기', good: '손 짚을 때 어깨를 활짝 열었어요', prob: '손 짚을 때 어깨가 닫혀 있어요', fix: '팔과 몸이 일자가 되게 어깨를 열어요', why: '어깨가 열려야 손으로 바닥을 튕겨 낼 수 있어요', drill: '벽에 등 대고 팔을 귀 옆으로 쭉 올려 붙이기 10초 × 3번' }),
     C.bodyLine('inv'), C.landKnee('land'), C.landChest('land', 65, 45)] },
 };
-let moveId = 'back';
+let moveId = 'back', mode = 'quick', tries = [];
+const MODE_NAME = { quick: '바로 찍고 비교', detail: '상세 분석' };
+document.querySelectorAll('.mode').forEach(b => b.onclick = () => { mode = b.dataset.mode; $('#modeName').textContent = MODE_NAME[mode]; startCam(); });
+document.querySelectorAll('.home').forEach(b => b.onclick = () => { stopCam(); stopPlay(); show('sHome'); });
+$('#qReset').onclick = () => { tries = []; history = []; $('#qChips').innerHTML = ''; buildQuick(); };
+$('#qNext').onclick = () => again();
+$('#qDetail').onclick = () => { $('#pbox').prepend(v); show('sRes'); };
+let moveId0 = null;
 try { if (MOVES[localStorage.getItem('acro-move')]) moveId = localStorage.getItem('acro-move'); } catch {}
 const MV = () => MOVES[moveId];
 function sceneKeys() { return Object.keys(MV().scenes); }
@@ -492,6 +575,7 @@ function drawMoves() {
   });
 }
 function setMove(id) {
+  if (tries.length && tries[0].move !== id && !$('#sRes').classList.contains('on') && !$('#sQuick').classList.contains('on')) tries = [];
   moveId = id; try { localStorage.setItem('acro-move', id); } catch {}
   drawMoves();
   $('#camHint').textContent = MV().kind === 'invert' ? '옆에서 찍고, 일어서면 다시 눌러요' : '옆에서 찍고, 착지까지 끝나면 다시 눌러요';
@@ -533,8 +617,8 @@ async function start(file) {
   if (!D.frames.some(f => f.ok)) return fail('몸을 잘 찾지 못했어요', '이렇게 다시 찍어 주세요.');
   $('#scanTxt').textContent = '거의 다 됐어요';
   if (!(await judgeAll(true))) return;
-  $('#pbox').prepend(v); v.currentTime = D.m[sceneKeys()[0]]; $('#scrub').max = dur;
-  show('sRes');
+  v.currentTime = D.m[sceneKeys()[0]]; $('#scrub').max = dur;
+  if (mode === 'quick') show('sQuick'); else { $('#pbox').prepend(v); show('sRes'); }
 }
 async function judgeAll(first) {
   D.m = MV().kind === 'invert' ? findInvert(D.frames) : findSalto(D.frames);
@@ -546,6 +630,10 @@ async function judgeAll(first) {
   D.snaps = {};
   for (const m of sceneKeys()) D.snaps[m] = await makeSnap(D.m[m]);
   R = evaluate(); buildResult(first);
+  const rec = { move: moveId, R, snaps: D.snaps, ok: R.filter(r => r.state === 'ok').length, checked: R.filter(r => r.state !== 'na').length };
+  if (first) { tries.push(rec); if (tries.length > 3) tries.shift(); } else if (tries.length) tries[tries.length - 1] = rec;
+  if (!first && tries.some(t => t.move !== moveId)) tries = [rec];
+  buildQuick();
   return true;
 }
 async function reanalyse() {
@@ -651,8 +739,8 @@ function buildResult(first) {
   $('#moveTag').textContent = `${MV().name} 기준 · 바꾸기`;
   const ng = R.filter(r => r.state === 'ng').sort((a, b) => b.sev - a.sev);
   const ok = R.filter(r => r.state === 'ok'), checked = ok.length + ng.length;
-  const top = ng.slice(0, 3);
-  $('#rTitle').textContent = !checked ? '잘 보이지 않았어요' : ng.length > 3 ? `고칠 점 ${ng.length}개 중 3개부터 고쳐요` : ng.length ? `고칠 점이 ${ng.length}개 있어요` : '아주 좋아요! 고칠 점이 없어요';
+  const top = ng;
+  $('#rTitle').textContent = !checked ? '잘 보이지 않았어요' : ng.length ? `고칠 점이 ${ng.length}개 있어요` : '아주 좋아요! 고칠 점이 없어요';
   let chips = `<span class="chip">${checked}개 중 ${ok.length}개 통과</span>`;
   const prev = first ? history.at(-1) : history.at(-2);
   if (prev && checked) {
@@ -700,9 +788,58 @@ function buildResult(first) {
       </article>`).join('');
     box.querySelectorAll('.issue').forEach((el, i) => { const r = top[i], g = r.msg.goal && { ...r.msg.goal, now: r.x }; paintSnap(el.querySelector('canvas'), D.snaps[r.c.m], r.c.joints, g); });
   }
+  buildChecklist();
   const na = R.some(r => r.c.air && r.state === 'na');
   if (na && top.length) box.insertAdjacentHTML('beforeend', '<p class="note" style="margin:0">공중 장면은 몸이 잘 안 보여서 점검하지 않았어요. 조금 더 멀리서, 밝은 곳에서 찍어 보세요.</p>');
 }
+function markOf(r) { return !r || r.state === 'na' ? '<span class="mk na">–</span>' : r.state === 'ok' ? '<span class="mk ok">✓</span>' : `<span class="mk s${r.sev}">!</span>`; }
+function buildChecklist() {
+  $('#checklist').innerHTML = `<table><thead><tr><th colspan="2">전체 점검표 · ${MV().name}</th></tr></thead><tbody>` +
+    R.map(r => `<tr><td><b>${r.c.label}</b><br><small style="color:var(--muted)">${MV().scenes[r.c.m]} · ${r.state === 'ok' ? r.c.good : r.state === 'ng' ? r.msg.prob : '잘 안 보여서 못 봤어요'}</small></td><td style="width:40px">${markOf(r)}</td></tr>`).join('') +
+    '</tbody></table>';
+}
+function buildQuick() {
+  if (!tries.length) { $('#tries').innerHTML = ''; $('#qTbl').innerHTML = ''; $('#qOne').innerHTML = ''; $('#qFlow').innerHTML = ''; $('#qTitle').textContent = '기록을 지웠어요'; $('#qNext').textContent = '1번째 찍기'; return; }
+  const cur = tries.length - 1, t = tries[cur], prev = tries[cur - 1];
+  $('#qTitle').textContent = `${cur + 1}번째 · ${t.checked}개 중 ${t.ok}개 통과`;
+  let ch = `<span class="chip">${MV().name}</span>`;
+  if (prev) { const d = t.ok - prev.ok; ch += d > 0 ? `<span class="chip up">${cur}번째보다 ${d}개 더 잘했어요</span>` : d < 0 ? `<span class="chip down">${cur}번째보다 ${-d}개 줄었어요</span>` : `<span class="chip">${cur}번째와 같아요</span>`; }
+  $('#qChips').innerHTML = ch;
+  // 네 장면
+  const flow = $('#qFlow'); flow.innerHTML = '';
+  for (const m of sceneKeys()) {
+    const rs = t.R.filter(r => r.c.m === m), bad = rs.some(r => r.state === 'ng'), na = rs.every(r => r.state === 'na');
+    const b = document.createElement('button'); b.className = na ? 'na' : bad ? 'ng' : 'ok';
+    const cv = document.createElement('canvas'); paintSnap(cv, t.snaps[m], bad ? rs.filter(r => r.state === 'ng').flatMap(r => r.c.joints) : null);
+    b.append(cv); b.insertAdjacentHTML('beforeend', `<b>${MV().scenes[m]}</b><small>${na ? '잘 안 보여요' : bad ? '고쳐요' : '좋아요'}</small>`);
+    b.onclick = () => { $('#pbox').prepend(v); show('sRes'); slowAt(D.m[m]); };
+    flow.append(b);
+  }
+  // 지금 하나만 고치기
+  const ng = t.R.filter(r => r.state === 'ng').sort((a, b) => b.sev - a.sev);
+  if (ng.length) {
+    const r = ng[0];
+    $('#qOne').innerHTML = `<div class="one"><canvas></canvas><div><small>다음 번엔 이것 하나만</small><h3>${r.msg.fix}</h3><p>${r.msg.prob}</p><p><b style="color:var(--ink)">연습</b> ${r.msg.drill}</p></div></div>`;
+    paintSnap($('#qOne canvas'), t.snaps[r.c.m], r.c.joints, r.msg.goal && { ...r.msg.goal, now: r.x });
+  } else $('#qOne').innerHTML = '<div class="one good"><div><small style="color:var(--good)">모두 통과</small><h3>아주 좋아요! 같은 느낌으로 한 번 더</h3></div></div>';
+  // 1·2·3번째
+  $('#tries').innerHTML = [0, 1, 2].map(i => tries[i]
+    ? `<button class="try${i === cur ? ' now' : ''}" data-i="${i}"><small>${i + 1}번째</small><b>${tries[i].ok}/${tries[i].checked}</b><i>통과</i></button>`
+    : `<div class="try empty"><small>${i + 1}번째</small><b>–</b><i>아직</i></div>`).join('');
+  // 비교표
+  const rows = MV().checks.map((c, ci) => `<tr><td>${c.label}</td>${[0, 1, 2].map(i => `<td class="${i === cur ? 'now' : ''}">${tries[i] ? markOf(tries[i].R[ci]) : ''}</td>`).join('')}</tr>`).join('');
+  $('#qTbl').innerHTML = `<table><thead><tr><th>점검</th><th>1번째</th><th>2번째</th><th>3번째</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="tkey"><span>✓ 좋아요</span><span>! 고쳐요</span><span>– 잘 안 보였어요</span></p>`;
+  $('#qNext').textContent = tries.length < 3 ? `${tries.length + 1}번째 찍기` : '한 번 더 찍기 (1번째 기록은 지워져요)';
+}
+$('#tries').addEventListener('click', e => {
+  const b = e.target.closest('.try[data-i]'); if (!b) return;
+  const t = tries[+b.dataset.i];
+  const one = t.R.filter(r => r.state === 'ng').sort((a, b) => b.sev - a.sev)[0];
+  $('#qOne').innerHTML = one ? `<div class="one"><canvas></canvas><div><small>${+b.dataset.i + 1}번째에서 가장 고칠 점</small><h3>${one.msg.fix}</h3><p>${one.msg.prob}</p></div></div>` : `<div class="one good"><div><small style="color:var(--good)">${+b.dataset.i + 1}번째</small><h3>모두 통과했어요</h3></div></div>`;
+  if (one) paintSnap($('#qOne canvas'), t.snaps[one.c.m], one.c.joints, one.msg.goal && { ...one.msg.goal, now: one.x });
+  document.querySelectorAll('.try').forEach(x => x.classList.toggle('now', x === b));
+});
 $('#issues').addEventListener('click', e => { const b = e.target.closest('.slow'); if (b) slowAt(+b.dataset.t); });
 
 /* ---------- 느리게 다시 보기 ---------- */
@@ -754,7 +891,7 @@ function loop() {
 }
 requestAnimationFrame(loop);
 
-startCam();
+show('sHome');
 </script>
 </body>
 </html>
