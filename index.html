@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>아크로 자세 코치</title>
-<meta name="claude:search" content="찍기 전에 카메라가 서는 자리와 방향을 알려 주고, 결과를 믿어도 되는지 신호등으로 보여 주며, 고칠 점 하나를 목표로 다시 찍게 하는 앱. 간단 비교(찍은 영상을 원하는 속도로 재생해 보고 지난 영상과 나란히 보기)와 AI 상세 분석 중 고를 수 있는, 상세 분석을 고를 수 있는, 백텀블링·앞공중·옆돌기·로조에프·핸드스프링 동작을 골라 찍으면 핵심 장면을 자동으로 찾아 무엇이 문제인지와 고치는 방법, 연습법을 알려 주는 자세 코치 앱. 장면마다 통과·고쳐요 표시, 고칠 관절에 빨간 동그라미와 초록 점선 목표 자세, 느린 재생으로 다시 보기, 다시 찍으면 지난번과 비교. 베이지와 테라코타 색의 모바일 앱. 동작 분석, 폼 교정, 체조 코칭.">
+<meta name="claude:search" content="동작마다 앞·옆·뒤 중 어디서 찍을지 그림으로 안내하고, 찍기 전에 카메라가 서는 자리와 방향을 알려 주고, 결과를 믿어도 되는지 신호등으로 보여 주며, 고칠 점 하나를 목표로 다시 찍게 하는 앱. 간단 비교(찍은 영상을 원하는 속도로 재생해 보고 지난 영상과 나란히 보기)와 AI 상세 분석 중 고를 수 있는, 상세 분석을 고를 수 있는, 백텀블링·앞공중·옆돌기·로조에프·핸드스프링 동작을 골라 찍으면 핵심 장면을 자동으로 찾아 무엇이 문제인지와 고치는 방법, 연습법을 알려 주는 자세 코치 앱. 장면마다 통과·고쳐요 표시, 고칠 관절에 빨간 동그라미와 초록 점선 목표 자세, 느린 재생으로 다시 보기, 다시 찍으면 지난번과 비교. 베이지와 테라코타 색의 모바일 앱. 동작 분석, 폼 교정, 체조 코칭.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
 <style>
 /* 찍기 → 자동 분석 → 고칠 점. 한 화면에 한 가지 일 */
@@ -54,8 +54,14 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
     <h1>어떻게 볼까요?</h1>
     <p class="sub">눌러서 고르면 바로 카메라가 켜져요.</p>
     <div class="modes">
-      <button class="mode" data-mode="quick"><span class="ic">1</span><span><b>간단 비교</b><span>찍자마자 느린 화면으로 바로 보고, 지난 영상과 나란히 놓고 눈으로 비교해요.</span><em>기다림 없이 · 연습 중에</em></span></button>
-      <button class="mode" data-mode="detail"><span class="ic">2</span><span><b>상세 분석</b><span>AI가 동작을 살펴보고 무엇이 문제인지, 어떻게, 왜 고쳐야 하는지 알려 줘요.</span><em>10~20초 · 하나를 꼼꼼하게</em></span></button>
+      <button class="mode m-quick" data-mode="quick">
+        <span class="mh"><span class="ic">눈</span><span><b>간단 비교</b><em>내 눈으로 보는 비교</em></span></span>
+        <ul><li>동작 고르지 않고 <strong>바로 찍기</strong></li><li><strong>어느 방향</strong>에서 찍어도 돼요</li><li>기다림 없이 <strong>아주 느리게</strong> 재생</li><li>최근 영상 3개 <strong>나란히</strong></li></ul>
+      </button>
+      <button class="mode m-detail" data-mode="detail">
+        <span class="mh"><span class="ic">AI</span><span><b>상세 분석</b><em>AI가 짚어 주는 분석</em></span></span>
+        <ul><li>동작을 고르고 <strong>정해진 방향</strong>에서 찍기</li><li>AI가 <strong>7가지</strong> 점검 (10~20초)</li><li><strong>왜·어떻게</strong> 고칠지 알려 줘요</li><li>고칠 점 <strong>하나씩</strong> 목표로</li></ul>
+      </button>
     </div>
     <p class="sub" style="margin-top:22px;font-size:14px">처음 배우는 아이 기준으로, 크게 틀린 것만 짚어요.</p>
   </div>
@@ -103,7 +109,7 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
   <div class="goalchip" id="goalChip" hidden></div>
   <div class="count" id="count" hidden></div>
   <button class="home dark" aria-label="처음 화면으로">← <span id="modeName">간단 비교</span></button>
-  <div class="camtop"><div class="moves dark" role="group" aria-label="찍을 동작"></div><span id="rec" hidden>0.0초</span></div>
+  <div class="camtop"><button class="howbtn" id="howBtn">어디서 찍나요?</button><div class="moves dark" role="group" aria-label="찍을 동작"></div><span id="rec" hidden>0.0초</span></div>
   <div class="cambot">
     <p id="camHint">옆에서 찍고, 착지까지 끝나면 다시 눌러요</p>
     <div class="timer" id="timer" role="group" aria-label="셀프 타이머"><button data-t="0">타이머 끔</button><button data-t="3">3초 뒤</button><button data-t="10">10초 뒤</button></div>
@@ -122,16 +128,13 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
 <section class="scr" id="sPick">
   <div class="wrap">
     <button class="home">← 처음 화면</button>
-    <h1>내 동작을 찍으면<br>고칠 점을 알려 줘요</h1>
-    <p class="sub">어떤 동작인지 먼저 골라 주세요.</p>
-    <div class="moves" role="group" aria-label="찍을 동작" style="margin-top:18px"></div>
-    <ol class="steps0">
-      <li><b>1</b><span>옆에서 몸 전체가 나오게 찍어요<small>폰을 세워 두면 더 좋아요</small></span></li>
-      <li><b>2</b><span>영상을 고르면 앱이 살펴봐요<small>10초쯤 걸려요</small></span></li>
-      <li><b>3</b><span>고칠 점과 연습법을 확인해요</span></li>
-    </ol>
+    <h1 id="pickTitle">바로 찍으려면<br>이 버튼을 눌러요</h1>
+    <p class="sub" id="pickSub"></p>
+    <div id="pickMoves" style="margin-top:24px;display:flex;flex-direction:column;gap:8px"><p class="sub" style="margin:0;font-size:15px">찍을 동작</p><div class="moves" role="group" aria-label="찍을 동작"></div><button class="txt" style="align-self:flex-start;padding:4px 0" onclick="openGuide()">어디서 찍나요?</button></div>
     <div class="cta">
-      <label class="btn">영상 고르기<input type="file" accept="video/*" id="pick"></label>
+      <a class="btn" id="openLive" href="https://givercany.github.io/acro-coach/" target="_blank" rel="noopener">바로 찍기 화면 열기</a>
+      <button class="btn" id="retryCam" hidden>카메라 다시 켜기</button>
+      <label class="btn two">찍어 둔 영상 고르기<input type="file" accept="video/*" id="pick"></label>
     </div>
   </div>
 </section>
@@ -402,6 +405,31 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
   <img id="shareImg" alt="피드백 요약 사진">
   <div class="row2"><button class="btn" id="shareBtn">공유하기</button><button class="btn two" id="shareClose">닫기</button></div>
 </div>
+<style>
+.howbtn{border:0;background:#fff;color:#2b211a;border-radius:999px;padding:8px 16px;font-size:15px;font-weight:700;cursor:pointer}
+.sheet{position:fixed;inset:0;z-index:30;background:rgb(0 0 0/.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet .in{width:100%;max-width:560px;max-height:92vh;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:24px 24px calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:16px}
+.sheet h2{margin:0;font-size:24px;line-height:1.35;letter-spacing:-.03em}
+.sheet .dirtag{align-self:flex-start;background:var(--soft);color:var(--accent);font-weight:800;border-radius:999px;padding:4px 12px;font-size:14px}
+.sheet svg{width:100%;height:auto;display:block;background:var(--surface);border-radius:16px}
+.sheet .tips2{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.sheet .tips2 li{display:flex;gap:12px;align-items:center;font-size:17px;font-weight:600}
+.sheet .tips2 b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--surface);color:var(--accent);display:grid;place-items:center;font-size:14px}
+.sheet .why3{margin:0;color:var(--muted);font-size:15px}
+#gArt{display:flex;flex-direction:column;gap:8px}
+.dirs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dirs div{background:var(--surface);border-radius:14px;padding:10px 8px;text-align:center;font-size:14px}
+.dirs b{display:block;font-size:16px}
+.dirs svg{background:none;margin-bottom:4px}
+</style>
+<div class="sheet" id="guide" hidden><div class="in" role="dialog" aria-modal="true" aria-labelledby="gTitle">
+  <span class="dirtag" id="gTag">옆에서</span>
+  <h2 id="gTitle">백텀블링은 옆에서 찍어요</h2>
+  <div id="gArt"></div>
+  <ul class="tips2" id="gTips"></ul>
+  <p class="why3" id="gWhy"></p>
+  <button class="btn" id="gOk">알겠어요</button>
+</div></div>
 <div id="holder"></div>
 
 <style>
@@ -483,6 +511,26 @@ h2,.player h2{font-size:20px;font-weight:700;letter-spacing:-.02em}
 .track span{font-size:14px;border-top-width:4px;padding-top:8px}
 /* 공유 화면 */
 .shareview .row2 .btn{min-height:56px}
+</style>
+
+<style>
+.mode{flex-direction:column;align-items:stretch;gap:14px;padding:22px 20px}
+.mode .mh{display:flex;align-items:center;gap:14px}
+.mode .ic{width:52px;height:52px;border-radius:16px;font-size:18px;font-weight:800}
+.mode b{display:block;font-size:22px;color:var(--ink)}
+.mode em{display:inline-block;margin-top:4px;font-style:normal;font-size:14px;font-weight:700;border-radius:999px;padding:2px 10px}
+.mode ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.mode li{font-size:16px;color:var(--ink);padding-left:22px;position:relative}
+.mode li::before{content:"";position:absolute;left:4px;top:.55em;width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.mode strong{font-weight:700}
+.m-quick{background:var(--surface)}
+.m-quick .ic{background:var(--ink);color:var(--bg)}
+.m-quick em{background:var(--bg);color:var(--ink)}
+.m-detail{background:var(--soft)}
+.m-detail .ic{background:var(--accent);color:var(--accent-ink)}
+.m-detail em{background:var(--bg);color:var(--accent)}
+.m-detail li::before{background:var(--accent)}
+a.btn{text-decoration:none}
 </style>
 
 <script>
@@ -567,6 +615,7 @@ function camAdvice(lm, lum) {
   const tor = Math.hypot(((lm[11].x + lm[12].x) - (lm[23].x + lm[24].x)) / 2 * cw, ((lm[11].y + lm[12].y) - (lm[23].y + lm[24].y)) / 2 * ch);
   const ratio = shW / (tor || 1);
   // 옆돌기는 몸이 화면을 가로질러 돌아야 해서 정면, 나머지는 옆모습이어야 잘 보인다
+  if (mode === 'quick') return ['ok', '좋아요! 이대로 찍어요'];
   if (moveId === 'cart') { if (ratio < 0.35) return ['warn', '카메라를 보고 서요']; }
   else if (ratio > 0.6) return ['warn', '옆으로 서요'];
   return ['ok', '좋아요! 이대로 찍어요'];
@@ -590,6 +639,88 @@ function showGoal() {
   const g = $('#goalChip');
   if (mode === 'detail' && focus && focus.move === moveId) { g.hidden = false; g.innerHTML = `이번 목표 · <b>${focus.fix}</b>`; } else g.hidden = true;
 }
+/* ---------- 찍는 방향 안내: 동작마다 카메라 자리와 화면 모습 ---------- */
+const GUIDE = {
+  back: { tag: '옆에서', title: '백텀블링은 옆에서 찍어요', face: 'side', travel: false, land: false, tips: ['3~4걸음 떨어진 곳에 폰을 세워요', '폰은 세로로, 허리 높이에', '머리 위 공간까지 화면에 들어오게'], why: '옆에서 봐야 무릎을 얼마나 굽혔는지, 팔과 높이가 보여요.' },
+  front: { tag: '옆에서', title: '앞공중은 옆에서 찍어요', face: 'side', travel: false, land: false, tips: ['3~4걸음 떨어진 곳에 폰을 세워요', '폰은 세로로, 허리 높이에', '머리 위 공간까지 화면에 들어오게'], why: '옆에서 봐야 위로 먼저 떴는지, 몸을 잘 말았는지 보여요.' },
+  spring: { tag: '옆에서', title: '핸드스프링은 옆에서 찍어요', face: 'side', travel: true, land: true, tips: ['4~5걸음 떨어진 곳에 폰을 세워요', '폰은 가로로, 허리 높이에', '출발부터 착지까지 다 들어오게'], why: '옆에서 봐야 팔·어깨·몸이 일자인지 보여요.' },
+  cart: { tag: '앞에서', title: '옆돌기·로조에프는 앞에서 찍어요', face: 'front', travel: true, land: true, tips: ['4~5걸음 떨어진 곳에 폰을 세워요', '폰은 가로로, 허리 높이에', '몸이 화면을 옆으로 가로질러 가게'], why: '앞에서 봐야 다리가 하늘로 넘어가는지, 팔이 쭉 펴졌는지 보여요.' },
+};
+function topView(g) {
+  // 위에서 내려다본 그림: 매트, 사람(코 방향), 이동 방향, 폰 자리와 거리
+  const faceR = g.face === 'side';
+  return `<svg viewBox="0 0 320 190" role="img" aria-label="위에서 본 촬영 자리">
+    <text x="12" y="22" font-size="13" font-weight="700" fill="currentColor" opacity=".6">위에서 본 모습</text>
+    <rect x="30" y="40" width="260" height="56" rx="10" fill="#e9dccb"/>
+    <text x="40" y="58" font-size="11" fill="#7d736a">매트</text>
+    ${g.travel ? '<path d="M110 68 H220" stroke="#c4572e" stroke-width="4" stroke-dasharray="6 6" marker-end="url(#ar)"/>' : '<path d="M140 54 a20 14 0 1 1 40 0" fill="none" stroke="#c4572e" stroke-width="3" stroke-dasharray="5 5" marker-end="url(#ar)"/>'}
+    <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8z" fill="#c4572e"/></marker></defs>
+    <circle cx="${g.travel ? 95 : 160}" cy="68" r="13" fill="#e8682f"/>
+    ${faceR ? `<path d="M${(g.travel ? 95 : 160) + 12} 62 l9 6 l-9 6z" fill="#e8682f"/>` : `<path d="M${g.travel ? 89 : 154} ${80} l6 9 l6 -9z" fill="#e8682f"/>`}
+    <text x="${g.travel ? 95 : 160}" y="72" font-size="10" font-weight="800" fill="#fff" text-anchor="middle">나</text>
+    <path d="M160 100 V150" stroke="#7d736a" stroke-width="2" stroke-dasharray="3 4"/>
+    <text x="168" y="130" font-size="13" font-weight="700" fill="currentColor">${g.travel ? '4~5걸음' : '3~4걸음'}</text>
+    <rect x="${g.travel ? 140 : 148}" y="152" width="${g.travel ? 40 : 24}" height="${g.travel ? 24 : 34}" rx="5" fill="#2b211a"/>
+    <circle cx="160" cy="${g.travel ? 164 : 160}" r="4" fill="#9fd" />
+    <text x="${g.travel ? 190 : 182}" y="172" font-size="13" font-weight="700" fill="currentColor">폰</text>
+    <text x="12" y="184" font-size="11" fill="#7d736a">${faceR ? '폰이 내 옆모습을 보게 서요' : '배가 폰을 보게 서요'}</text>
+  </svg>`;
+}
+function stick(face, cx, cy, h) {
+  const k = h / 100, c = '#e8682f';
+  if (face === 'side') return `<g stroke="${c}" stroke-width="${4 * k}" stroke-linecap="round" fill="none">
+    <circle cx="${cx + 4 * k}" cy="${cy - 40 * k}" r="${8 * k}"/><path d="M${cx} ${cy - 32 * k} L${cx - 2 * k} ${cy + 2 * k} M${cx - 2 * k} ${cy + 2 * k} L${cx + 8 * k} ${cy + 22 * k} L${cx} ${cy + 44 * k} M${cx} ${cy - 26 * k} L${cx + 10 * k} ${cy - 8 * k} L${cx + 6 * k} ${cy + 8 * k}"/></g>`;
+  return `<g stroke="${c}" stroke-width="${4 * k}" stroke-linecap="round" fill="none">
+    <circle cx="${cx}" cy="${cy - 40 * k}" r="${8 * k}"/><path d="M${cx} ${cy - 32 * k} V${cy + 2 * k} M${cx} ${cy + 2 * k} L${cx - 9 * k} ${cy + 44 * k} M${cx} ${cy + 2 * k} L${cx + 9 * k} ${cy + 44 * k} M${cx} ${cy - 26 * k} L${cx - 18 * k} ${cy - 48 * k} M${cx} ${cy - 26 * k} L${cx + 18 * k} ${cy - 48 * k}"/></g>`;
+}
+function screenView(g) {
+  // 폰 화면에 이렇게 보이면 된다
+  const land = g.land, W = land ? 170 : 96, H = land ? 96 : 170, x = (320 - W) / 2, y = 30;
+  return `<svg viewBox="0 0 320 ${y + H + 34}" role="img" aria-label="폰 화면에 보이는 모습">
+    <text x="12" y="20" font-size="13" font-weight="700" fill="currentColor" opacity=".6">폰 화면에 이렇게 보이면 좋아요</text>
+    <rect x="${x - 6}" y="${y - 6}" width="${W + 12}" height="${H + 12}" rx="14" fill="#2b211a"/>
+    <rect x="${x}" y="${y}" width="${W}" height="${H}" rx="8" fill="#f6efe4"/>
+    <line x1="${x}" y1="${y + H - 10}" x2="${x + W}" y2="${y + H - 10}" stroke="#d8c8b3" stroke-width="3"/>
+    ${land ? stick(g.face, x + 40, y + H - 56, 48) + `<path d="M${x + 62} ${y + 30} q30 -24 60 0" fill="none" stroke="#c4572e" stroke-width="2.5" stroke-dasharray="4 4"/>` : stick(g.face, x + W / 2, y + H - 70, 62)}
+    <text x="160" y="${y + H + 26}" font-size="12" fill="#7d736a" text-anchor="middle">${land ? '가로 화면 · 머리부터 발끝, 움직이는 길까지' : '세로 화면 · 머리 위에 빈 공간을 남겨요'}</text>
+  </svg>`;
+}
+function openGuide() {
+  if (mode === 'quick') {
+    $('#gTag').textContent = '어느 방향이든';
+    $('#gTitle').textContent = '간단 비교는 어디서 찍어도 좋아요';
+    const mini = (lab, use, rot) => `<div><svg viewBox="0 0 80 70"><rect x="10" y="22" width="60" height="22" rx="5" fill="#e9dccb"/><circle cx="40" cy="33" r="7" fill="#e8682f"/><rect x="${rot === 'side' ? 34 : rot === 'front' ? 34 : 34}" y="${rot === 'back' ? 4 : 52}" width="12" height="14" rx="3" fill="#2b211a" ${rot === 'side' ? 'transform="rotate(90 40 59)"' : ''}/></svg><b>${lab}</b>${use}</div>`;
+    $('#gArt').innerHTML = `<div class="dirs">${mini('옆', '높이 · 무릎 · 팔', 'side')}${mini('앞', '옆돌기 · 다리 넘기기', 'front')}${mini('뒤', '좌우 균형 · 두 발 모으기', 'back')}</div>`;
+    $('#gTips').innerHTML = ['비교할 영상은 매번 같은 방향에서', '같은 거리, 같은 높이에서', '몸 전체가 화면에 들어오게'].map((t, i) => `<li><b>${i + 1}</b>${t}</li>`).join('');
+    $('#gWhy').textContent = '방향이 바뀌면 같은 동작도 다르게 보여서 비교가 어려워요.';
+  } else {
+    const g = GUIDE[moveId];
+    $('#gTag').textContent = g.tag; $('#gTitle').textContent = g.title;
+    $('#gArt').innerHTML = topView(g) + screenView(g);
+    $('#gTips').innerHTML = g.tips.map((t, i) => `<li><b>${i + 1}</b>${t}</li>`).join('');
+    $('#gWhy').textContent = g.why;
+  }
+  $('#guide').hidden = false;
+}
+function maybeGuide() {
+  const key = 'acro-guide-' + (mode === 'quick' ? 'quick' : moveId);
+  let seen = false; try { seen = !!localStorage.getItem(key); localStorage.setItem(key, '1'); } catch {}
+  if (!seen) openGuide();
+}
+$('#howBtn').onclick = openGuide;
+$('#retryCam').onclick = () => startCam();
+$('#gOk').onclick = () => { $('#guide').hidden = true; };
+$('#guide').addEventListener('click', e => { if (e.target.id === 'guide') $('#guide').hidden = true; });
+
+/* ---------- 카메라를 못 쓸 때: 바로 찍기 화면으로 보내기 ---------- */
+const LIVE_URL = 'https://givercany.github.io/acro-coach/';
+function setupPick() {
+  const onLive = location.hostname.endsWith('github.io');
+  $('#pickTitle').innerHTML = onLive ? '카메라를 허용해 주세요' : '바로 찍으려면<br>이 버튼을 눌러요';
+  $('#pickSub').textContent = onLive ? '주소창 왼쪽 ‘가가’ → 웹 사이트 설정 → 카메라 → 허용을 누른 뒤 다시 시도해요.' : 'Claude 앱 안에서는 카메라가 막혀 있어요. 버튼을 누르면 사파리에서 바로 찍기 화면이 열려요.';
+  $('#openLive').hidden = onLive; $('#retryCam').hidden = !onLive;
+  $('#pickMoves').hidden = mode === 'quick';
+}
 async function startCam() {
   try {
     if (!navigator.mediaDevices || !window.MediaRecorder) throw new Error('no');
@@ -597,9 +728,10 @@ async function startCam() {
       video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 60 } } });
     cam.srcObject = stream; await cam.play().catch(() => {});
     camOK = true; show('sCam'); showGoal();
+    document.querySelector('#sCam .moves').hidden = mode === 'quick'; maybeGuide();
     $('#coach').hidden = false; $('#frame').className = 'frame'; $('#coachTxt').textContent = '틀 안으로 들어와요';
     clearInterval(camTimer); camTimer = setInterval(camCheck, 450);
-  } catch (e) { camOK = false; show('sPick'); }
+  } catch (e) { camOK = false; setupPick(); show('sPick'); }
 }
 function stopCam() {
   clearInterval(camTimer);
@@ -944,7 +1076,9 @@ function drawMoves() {
 }
 function setMove(id) {
   if (tries.length && tries[0].move !== id && !$('#sRes').classList.contains('on') && !$('#sQuick').classList.contains('on')) tries = [];
+  const changed = moveId !== id;
   moveId = id; try { localStorage.setItem('acro-move', id); } catch {}
+  if (changed && $('#sCam').classList.contains('on')) setTimeout(maybeGuide, 0);
   drawMoves();
   $('#camHint').textContent = MV().kind === 'invert' ? '옆에서 찍고, 일어서면 다시 눌러요' : '옆에서 찍고, 착지까지 끝나면 다시 눌러요';
 }
