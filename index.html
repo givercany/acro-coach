@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>아크로 자세 코치</title>
-<meta name="claude:search" content="덤블링·제자리 공중회전 동작을 찍으면 준비·뛰기·공중·착지 네 장면을 자동으로 찾아 무엇이 문제인지와 고치는 방법, 연습법을 알려 주는 자세 코치 앱. 장면마다 통과·고쳐요 표시, 고칠 관절에 빨간 동그라미, 느린 재생으로 다시 보기, 다시 찍으면 지난번과 비교. 베이지와 테라코타 색의 모바일 앱. 동작 분석, 폼 교정, 체조 코칭.">
+<meta name="claude:search" content="백텀블링·앞공중·옆돌기·로조에프·핸드스프링 동작을 골라 찍으면 핵심 장면을 자동으로 찾아 무엇이 문제인지와 고치는 방법, 연습법을 알려 주는 자세 코치 앱. 장면마다 통과·고쳐요 표시, 고칠 관절에 빨간 동그라미와 초록 점선 목표 자세, 느린 재생으로 다시 보기, 다시 찍으면 지난번과 비교. 베이지와 테라코타 색의 모바일 앱. 동작 분석, 폼 교정, 체조 코칭.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
 <style>
 /* 찍기 → 자동 분석 → 고칠 점. 한 화면에 한 가지 일 */
@@ -45,7 +45,13 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
 #cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .frame{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:min(62vw,300px);aspect-ratio:9/16;border:3px dashed rgb(255 255 255/.75);border-radius:22px;pointer-events:none}
 .frame span{position:absolute;top:-34px;left:0;right:0;text-align:center;font-size:14px;font-weight:700;text-shadow:0 1px 4px rgb(0 0 0/.6)}
-.camtop{position:absolute;top:0;left:0;right:0;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 24px;display:flex;justify-content:center;background:linear-gradient(rgb(0 0 0/.5),transparent);z-index:1}
+.camtop{position:absolute;top:0;left:0;right:0;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 28px;display:flex;flex-direction:column;align-items:center;gap:10px;background:linear-gradient(rgb(0 0 0/.6),transparent);z-index:1}
+.moves{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%;max-width:520px}
+.moves button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:700;cursor:pointer;padding:4px 2px;line-height:1.25}
+.moves button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.moves.dark button{background:rgb(0 0 0/.35);border-color:rgb(255 255 255/.35);color:#fff}
+.moves.dark button[aria-pressed="true"]{background:#fff;color:#2b211a;border-color:#fff}
+.frame{top:52%}
 #rec{font-variant-numeric:tabular-nums;font-weight:700;background:#d23b2c;color:#fff;border-radius:8px;padding:3px 12px}
 .cambot{position:absolute;left:0;right:0;bottom:0;padding:24px 20px calc(22px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:12px;background:linear-gradient(transparent,rgb(0 0 0/.65));z-index:1}
 #camHint{margin:0;font-size:16px;font-weight:600;text-align:center}
@@ -58,7 +64,7 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
 <section class="scr" id="sCam">
   <video id="cam" playsinline muted autoplay></video>
   <div class="frame"><span>몸 전체가 이 안에 들어오게</span></div>
-  <div class="camtop"><span id="rec" hidden>0.0초</span></div>
+  <div class="camtop"><div class="moves dark" role="group" aria-label="찍을 동작"></div><span id="rec" hidden>0.0초</span></div>
   <div class="cambot">
     <p id="camHint">옆에서 찍고, 착지까지 끝나면 다시 눌러요</p>
     <button class="shutter" id="shutter" aria-label="녹화 시작"><i></i></button>
@@ -76,7 +82,8 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
 <section class="scr on" id="sPick">
   <div class="wrap">
     <h1>내 동작을 찍으면<br>고칠 점을 알려 줘요</h1>
-    <p class="sub">제자리 덤블링·공중회전에 맞춰져 있어요.</p>
+    <p class="sub">어떤 동작인지 먼저 골라 주세요.</p>
+    <div class="moves" role="group" aria-label="찍을 동작" style="margin-top:18px"></div>
     <ol class="steps0">
       <li><b>1</b><span>옆에서 몸 전체가 나오게 찍어요<small>폰을 세워 두면 더 좋아요</small></span></li>
       <li><b>2</b><span>영상을 고르면 앱이 살펴봐요<small>10초쯤 걸려요</small></span></li>
@@ -91,7 +98,7 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
 <style>
 #sScan .wrap{align-items:center;text-align:center;gap:16px;justify-content:center}
 #scanCv{width:min(100%,calc(46vh*var(--ar,0.56)));aspect-ratio:var(--ar,0.56);border-radius:18px;background:#16110d}
-.track{width:100%;max-width:340px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.track{width:100%;max-width:340px;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
 .track span{font-size:13px;font-weight:600;color:var(--muted);border-top:4px solid var(--line);padding-top:6px}
 .track span.on{color:var(--accent);border-color:var(--accent)}
 </style>
@@ -100,7 +107,7 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
   <div class="wrap">
     <canvas id="scanCv"></canvas>
     <h1 id="scanTxt">동작을 살펴보고 있어요</h1>
-    <div class="track" id="track"><span>준비</span><span>뛰기</span><span>공중</span><span>착지</span></div>
+    <div class="track" id="track"></div>
   </div>
 </section>
 
@@ -121,10 +128,14 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
 <style>
 .verdict{display:flex;flex-direction:column;gap:8px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
+.movetag{align-self:flex-start;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;cursor:pointer}
+.legend{display:flex;gap:14px;font-size:13px;font-weight:600;color:var(--muted)}
+.legend i{display:inline-block;width:18px;height:0;border-top:4px solid var(--me);vertical-align:middle;margin-right:5px;border-radius:2px}
+.legend i.goal{border-top:4px dashed var(--good)}
 .chip{border-radius:999px;padding:5px 12px;font-size:14px;font-weight:700;background:var(--surface);border:1px solid var(--line)}
 .chip.up{background:color-mix(in srgb,var(--good) 14%,transparent);color:var(--good);border-color:transparent}
 .chip.down{background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad);border-color:transparent}
-.flow{margin-top:20px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.flow{margin-top:20px;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
 .flow button{border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;gap:4px;text-align:center}
 .flow canvas{width:100%;aspect-ratio:3/4;border-radius:12px;background:#16110d;border:3px solid transparent}
 .flow .ok canvas{border-color:var(--good)}
@@ -174,8 +185,10 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
 <section class="scr" id="sRes">
   <div class="wrap">
     <div class="verdict">
+      <button class="movetag" id="moveTag">백텀블링 기준 · 바꾸기</button>
       <h1 id="rTitle">고칠 점이 2개 있어요</h1>
       <div class="chips" id="rChips"></div>
+      <div class="moves" id="moveSwitch" role="group" aria-label="동작 바꾸기" hidden></div>
     </div>
     <div class="flow" id="flow"></div>
     <p class="praise" id="praise" hidden></p>
@@ -194,7 +207,7 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
         <button data-v="0.25" aria-pressed="true">아주 느리게</button><button data-v="0.5">느리게</button><button data-v="1">보통</button>
       </div>
     </div>
-    <p class="note">제자리 덤블링을 기준으로 한 일반적인 코칭 기준이에요. 코치님 지도가 우선이에요.<br>공중 동작은 매트 위에서, 어른이나 코치가 옆에 있을 때만 연습해요.</p>
+    <p class="note">처음 배우는 아이에게 맞춘 일반적인 코칭 기준이에요. 코치님 지도가 우선이에요.<br>공중 동작은 매트 위에서, 어른이나 코치가 옆에 있을 때만 연습해요.</p>
 
     <div class="cta">
       <button class="btn" id="again">고쳐서 다시 찍기</button>
@@ -236,8 +249,7 @@ const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const avg = (...v) => { v = v.filter(x => x != null); return v.length ? v.reduce((a, b) => a + b) / v.length : null; };
 const med = v => { v = v.filter(x => x != null).sort((a, b) => a - b); return v.length ? v[v.length >> 1] : null; };
-const FPS = 10, MAX_SEC = 10, STEP = 1 / 30, KEYS = ['prep', 'take', 'peak', 'land'];
-const MOM = { prep: '준비', take: '뛰기', peak: '공중', land: '착지' };
+const FPS = 10, MAX_SEC = 10, STEP = 1 / 30;
 function show(id) { document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id)); scrollTo(0, 0); }
 
 /* ---------- 영상 ---------- */
@@ -347,6 +359,7 @@ function makeFrame(t, lm) {
   f.knee = avg(ang(23, 25, 27), ang(24, 26, 28));
   f.hipAng = avg(ang(11, 23, 25), ang(12, 24, 26));
   f.arm = avg(ang(13, 11, 23), ang(14, 12, 24));
+  f.elbow = avg(ang(11, 13, 15), ang(12, 14, 16));
   const l = [11, 12, 23, 24].map(P);
   if (l.every(p => p.v >= 0.5)) {
     const sx = (l[0].x + l[1].x) / 2, sy = (l[0].y + l[1].y) / 2, hx = (l[2].x + l[3].x) / 2, hy = (l[2].y + l[3].y) / 2;
@@ -355,7 +368,8 @@ function makeFrame(t, lm) {
   }
   return f;
 }
-function findMoments(frames) {
+function findSalto(frames) {
+  // 공중돌기: 가장 낮게 앉은 순간 → 다리가 가장 펴진 순간 → 엉덩이가 가장 높은 순간 → 착지하며 가장 낮은 순간
   const ok = frames.filter(f => f.ok);
   if (ok.length < 6) return null;
   const sm = ok.map((f, i) => avg(ok[i - 1]?.hipY, f.hipY, ok[i + 1]?.hipY));
@@ -372,55 +386,123 @@ function findMoments(frames) {
   const weak = air.length > 2 && air.filter(f => f.ok).length / air.length < 0.5;
   return { prep: prep.t, take: take.t, peak: peak.t, land: land.t, torso: med(ok.map(f => f.torso)), weak, noLand: !after.length };
 }
+function findInvert(frames) {
+  // 손 짚는 동작: 서 있던 마지막 순간 → 몸이 가장 거꾸로 선 순간 → 다시 선 뒤 가장 낮게 받친 순간
+  const ok = frames.filter(f => f.ok && f.lean != null);
+  if (ok.length < 6) return null;
+  const inv = ok.reduce((a, b) => (b.lean > a.lean ? b : a));
+  if (inv.lean < 110) return null;
+  const up = ok.filter(f => f.t < inv.t && f.t >= inv.t - 2 && f.lean < 35);
+  const start = up.length ? up.at(-1) : ok.find(f => f.t < inv.t);
+  if (!start) return null;
+  const back = ok.find(f => f.t > inv.t && f.t <= inv.t + 2 && f.lean < 40);
+  let land = inv, noLand = true;
+  if (back) { const win = ok.filter(f => f.t >= back.t && f.t <= back.t + 0.6); land = win.reduce((a, b) => (b.hipY > a.hipY ? b : a)); noLand = false; }
+  return { start: start.t, inv: inv.t, land: land.t, torso: med(ok.map(f => f.torso)), weak: false, noLand };
+}
 let D = null;   // 분석 결과
 const near = t => D.frames.filter(f => f.ok && Math.abs(f.t - t) <= 1.01 / FPS);
 const val = (t, key) => med(near(t).map(f => f[key]));
 const frameAt = t => D.frames[clamp(Math.round(t * FPS), 0, D.frames.length - 1)];
 
-/* ---------- 점검 기준: 문제 → 고치는 법 → 연습 ---------- */
-const CHECKS = [
-  { m: 'prep', joints: [25, 26], get: () => val(D.m.prep, 'knee'),
-    judge: x => x > 150 ? ['hi', 2] : x > 130 ? ['hi', 1] : x < 70 ? ['lo', 1] : null,
+/* ---------- 동작별 장면과 점검 기준 (처음 배우는 아이 기준: 크게 틀린 것만 짚는다) ---------- */
+// goal: 목표 자세를 그리는 방법. type knee/arm/elbow/hip 은 그 관절 각도를 target 으로 돌려 그리고, lean 은 상체를 세우고, up 은 몸을 위로 올려 그린다.
+const C = {
+  prepKnee: m => ({ m, key: 'knee', joints: [25, 26],
+    judge: x => x > 158 ? ['hi', 2] : x > 145 ? ['hi', 1] : x < 60 ? ['lo', 1] : null,
     good: '준비할 때 무릎을 알맞게 굽혔어요',
-    hi: { prob: '준비할 때 무릎이 덜 굽혀졌어요', fix: '엉덩이를 뒤로 빼며 더 깊이 앉아요', why: '스프링처럼 꾹 눌러야 높이 튀어 올라요', drill: '의자에 앉듯 무릎 굽혀 3초 버티기 × 5번' },
-    lo: { prob: '준비할 때 너무 깊이 앉았어요', fix: '의자에 걸터앉는 높이까지만 앉아요', why: '너무 깊으면 일어나는 데 힘을 다 써요', drill: '거울 보며 같은 깊이로 앉았다 튀어 오르기 × 10번' } },
-  { m: 'take', joints: [25, 26, 27, 28], get: () => val(D.m.take, 'knee'),
-    judge: x => x < 140 ? ['lo', 2] : x < 160 ? ['lo', 1] : null,
-    good: '뛸 때 다리를 쭉 폈어요',
-    lo: { prob: '뛸 때 다리가 다 펴지지 않았어요', fix: '발끝까지 쭉 펴며 바닥을 밀어요', why: '다리를 다 펴야 바닥을 세게 밀 수 있어요', drill: '제자리에서 발끝까지 펴며 높이 점프 × 10번' } },
-  { m: 'take', joints: [13, 14, 15, 16], get: () => val(D.m.take, 'arm'),
-    judge: x => x < 100 ? ['lo', 2] : x < 140 ? ['lo', 1] : null,
-    good: '뛸 때 팔을 힘차게 올렸어요',
-    lo: { prob: '뛸 때 팔이 덜 올라갔어요', fix: '팔을 귀 옆까지 힘차게 올려요', why: '팔을 올리는 힘이 몸을 같이 끌어올려요', drill: '팔을 뒤로 뺐다가 위로 휙 올리며 점프 × 10번' } },
-  { m: 'peak', air: true, joints: [23, 24], get: () => { const a = val(D.m.prep, 'hipY'), b = val(D.m.peak, 'hipY'); return a == null || b == null ? null : (a - b) / D.m.torso; },
-    judge: x => x < 0.6 ? ['lo', 2] : x < 0.9 ? ['lo', 1] : null,
+    hi: { prob: '준비할 때 무릎이 거의 펴져 있어요', fix: '엉덩이를 뒤로 빼며 더 앉아요', why: '스프링처럼 꾹 눌러야 높이 튀어 올라요', drill: '의자에 앉듯 무릎 굽혀 3초 버티기 × 5번', goal: { type: 'knee', target: 115 } },
+    lo: { prob: '준비할 때 너무 깊이 앉았어요', fix: '의자에 걸터앉는 높이까지만 앉아요', why: '너무 깊으면 일어나는 데 힘을 다 써요', drill: '거울 보며 같은 깊이로 앉았다 튀어 오르기 × 10번', goal: { type: 'knee', target: 110 } } }),
+  legsStraight: (m, words) => ({ m, key: 'knee', joints: [25, 26, 27, 28],
+    judge: x => x < 110 ? ['lo', 2] : x < 135 ? ['lo', 1] : null,
+    good: words.good, lo: { ...words, goal: { type: 'knee', target: 172 } } }),
+  armsUp: (m, words) => ({ m, key: 'arm', joints: [13, 14, 15, 16],
+    judge: x => x < 90 ? ['lo', 2] : x < 120 ? ['lo', 1] : null,
+    good: words.good, lo: { ...words, goal: { type: 'arm', target: 168 } } }),
+  armsStraight: m => ({ m, key: 'elbow', joints: [13, 14],
+    judge: x => x < 120 ? ['lo', 2] : x < 145 ? ['lo', 1] : null,
+    good: '손 짚을 때 팔을 쭉 폈어요',
+    lo: { prob: '손 짚을 때 팔이 굽혀졌어요', fix: '팔꿈치를 쭉 펴고 바닥을 밀어요', why: '팔이 굽으면 머리가 바닥에 가까워져 위험해요', drill: '벽에 다리 올리고 팔 쭉 펴서 10초 버티기 × 3번', goal: { type: 'elbow', target: 172 } } }),
+  height: m => ({ m, joints: [23, 24], get: () => { const a = val(D.m.prep, 'hipY'), b = val(D.m.peak, 'hipY'); return a == null || b == null ? null : (a - b) / D.m.torso; },
+    air: true, judge: x => x < 0.45 ? ['lo', 2] : x < 0.7 ? ['lo', 1] : null,
     good: '충분히 높이 떴어요',
-    lo: { prob: '높이가 낮아요', fix: '바닥을 더 세게 밀어 높이 떠요', why: '높이 떠야 몸을 돌릴 시간이 생겨요', drill: '제자리 높이뛰기 × 10번, 뛸 때마다 손으로 머리 위 하늘 찍기' } },
-  { m: 'peak', air: true, joints: [25, 26], get: () => val(D.m.peak, 'hipAng'),
-    judge: x => x > 110 ? ['hi', 2] : x > 80 ? ['hi', 1] : null,
+    lo: { prob: '높이가 낮아요', fix: '바닥을 더 세게 밀어 높이 떠요', why: '높이 떠야 몸을 돌릴 시간이 생겨요', drill: '제자리 높이뛰기 × 10번, 뛸 때마다 손으로 머리 위 하늘 찍기', goal: { type: 'up', target: 0.9 } } }),
+  tuck: m => ({ m, key: 'hipAng', joints: [25, 26], air: true,
+    judge: x => x > 120 ? ['hi', 2] : x > 95 ? ['hi', 1] : null,
     good: '공중에서 몸을 작게 말았어요',
-    hi: { prob: '공중에서 몸이 덜 말렸어요', fix: '무릎을 가슴으로 꽉 당겨요', why: '몸을 작게 말수록 빨리 돌 수 있어요', drill: '누워서 무릎을 가슴으로 껴안고 5초 버티기 × 5번' } },
-  { m: 'land', joints: [25, 26], get: () => D.m.noLand ? null : val(D.m.land, 'knee'),
-    judge: x => x > 172 ? ['hi', 2] : x > 160 ? ['hi', 1] : x < 80 ? ['lo', 2] : x < 100 ? ['lo', 1] : null,
+    hi: { prob: '공중에서 몸이 덜 말렸어요', fix: '무릎을 가슴으로 꽉 당겨요', why: '몸을 작게 말수록 빨리 돌 수 있어요', drill: '누워서 무릎을 가슴으로 껴안고 5초 버티기 × 5번', goal: { type: 'hip', target: 55 } } }),
+  bodyLine: m => ({ m, key: 'hipAng', joints: [23, 24],
+    judge: x => x < 120 ? ['lo', 2] : x < 145 ? ['lo', 1] : null,
+    good: '거꾸로 섰을 때 몸이 곧게 뻗었어요',
+    lo: { prob: '거꾸로 섰을 때 엉덩이가 접혔어요', fix: '배에 힘을 주고 몸을 일자로 쭉 펴요', why: '몸이 곧아야 힘이 끊기지 않고 넘어가요', drill: '벽 물구나무로 몸 일자 만들기 10초 × 3번 (어른이 옆에서)', goal: { type: 'hip', target: 175 } } }),
+  overTop: m => ({ m, key: 'lean', joints: [27, 28],
+    judge: x => x < 130 ? ['lo', 2] : x < 150 ? ['lo', 1] : null,
+    good: '다리를 하늘 높이 넘겼어요',
+    lo: { prob: '다리가 하늘까지 올라가지 않았어요', fix: '다리를 차올려 하늘을 향하게 넘겨요', why: '다리가 높이 지나가야 동작이 커지고 착지가 편해요', drill: '벽에 손 짚고 다리 하나씩 하늘로 차올리기 × 10번' } }),
+  landKnee: m => ({ m, key: 'knee', joints: [25, 26], land: true,
+    judge: x => x > 174 ? ['hi', 2] : x > 168 ? ['hi', 1] : x < 70 ? ['lo', 2] : x < 85 ? ['lo', 1] : null,
     good: '착지할 때 무릎으로 충격을 잘 받았어요',
-    hi: { prob: '착지할 때 다리가 뻣뻣했어요', fix: '발이 닿는 순간 무릎을 살짝 굽혀요', why: '무릎이 쿠션이 되어 발목과 허리를 지켜 줘요', drill: '낮은 계단 한 칸에서 내려와 무릎 굽혀 착지 × 10번' },
-    lo: { prob: '착지할 때 너무 주저앉았어요', fix: '다리에 힘을 주고 살짝만 굽혀 버텨요', why: '버텨야 바로 일어설 수 있어요', drill: '점프하고 살짝 굽힌 자세에서 딱 멈추기 × 10번' } },
-  { m: 'land', joints: [11, 12], get: () => D.m.noLand ? null : val(D.m.land, 'lean'),
-    judge: x => x > 55 ? ['hi', 2] : x > 35 ? ['hi', 1] : null,
+    hi: { prob: '착지할 때 다리가 뻣뻣했어요', fix: '발이 닿는 순간 무릎을 살짝 굽혀요', why: '무릎이 쿠션이 되어 발목과 허리를 지켜 줘요', drill: '낮은 계단 한 칸에서 내려와 무릎 굽혀 착지 × 10번', goal: { type: 'knee', target: 135 } },
+    lo: { prob: '착지할 때 너무 주저앉았어요', fix: '다리에 힘을 주고 살짝만 굽혀 버텨요', why: '버텨야 바로 일어설 수 있어요', drill: '점프하고 살짝 굽힌 자세에서 딱 멈추기 × 10번', goal: { type: 'knee', target: 125 } } }),
+  landChest: (m, hard, soft) => ({ m, key: 'lean', joints: [11, 12], land: true,
+    judge: x => x > hard ? ['hi', 2] : x > soft ? ['hi', 1] : null,
     good: '착지할 때 가슴을 잘 세웠어요',
-    hi: { prob: '착지할 때 몸이 너무 앞으로 숙여졌어요', fix: '착지하며 가슴을 들고 앞을 봐요', why: '상체가 숙여지면 앞으로 넘어지기 쉬워요', drill: '점프 후 착지하며 두 팔을 앞으로 뻗고 가슴 들기 × 10번' } },
-];
+    hi: { prob: '착지할 때 몸이 앞으로 많이 숙여졌어요', fix: '착지하며 가슴을 들고 앞을 봐요', why: '상체가 숙여지면 앞으로 넘어지기 쉬워요', drill: '점프 후 착지하며 두 팔을 앞으로 뻗고 가슴 들기 × 10번', goal: { type: 'lean', target: 15 } } }),
+};
+const MOVES = {
+  back: { name: '백텀블링', short: '백텀블링', kind: 'salto', scenes: { prep: '준비', take: '뛰기', peak: '공중', land: '착지' }, checks: [
+    C.prepKnee('prep'),
+    C.legsStraight('take', { good: '뛸 때 다리를 쭉 폈어요', prob: '뛸 때 다리가 다 펴지지 않았어요', fix: '발끝까지 쭉 펴며 바닥을 밀어요', why: '다리를 다 펴야 바닥을 세게 밀 수 있어요', drill: '제자리에서 발끝까지 펴며 높이 점프 × 10번' }),
+    C.armsUp('take', { good: '뛸 때 팔을 힘차게 올렸어요', prob: '뛸 때 팔이 덜 올라갔어요', fix: '팔을 귀 옆까지 힘차게 올려요', why: '팔을 올리는 힘이 몸을 같이 끌어올려요', drill: '팔을 뒤로 뺐다가 위로 휙 올리며 점프 × 10번' }),
+    C.height('peak'), C.tuck('peak'), C.landKnee('land'), C.landChest('land', 65, 45)] },
+  front: { name: '앞공중', short: '앞공중', kind: 'salto', scenes: { prep: '준비', take: '뛰기', peak: '공중', land: '착지' }, checks: [
+    C.prepKnee('prep'),
+    C.legsStraight('take', { good: '뛸 때 다리를 쭉 폈어요', prob: '뛸 때 다리가 다 펴지지 않았어요', fix: '발끝까지 쭉 펴며 위로 뛰어요', why: '앞으로 말리기 전에 먼저 위로 떠야 해요', drill: '팔 올리며 제자리 높이 점프 × 10번' }),
+    C.armsUp('take', { good: '뛸 때 팔을 위로 뻗었어요', prob: '뛸 때 팔이 위로 덜 뻗어졌어요', fix: '팔을 하늘로 쭉 뻗으며 뛰어요', why: '팔을 위로 뻗어야 몸이 먼저 떠오르고 돌 수 있어요', drill: '팔을 하늘로 뻗으며 점프 후 손바닥 맞대기 × 10번' }),
+    C.height('peak'), C.tuck('peak'), C.landKnee('land'), C.landChest('land', 75, 55)] },
+  cart: { name: '옆돌기·로조에프', short: '옆돌기', kind: 'invert', scenes: { start: '출발', inv: '거꾸로', land: '착지' }, checks: [
+    C.armsUp('start', { good: '팔을 귀 옆에 붙이고 출발했어요', prob: '출발할 때 팔이 내려가 있어요', fix: '팔을 귀 옆에 붙이고 출발해요', why: '팔이 먼저 올라가 있어야 손을 멀리 짚을 수 있어요', drill: '팔 귀 옆에 붙이고 한 발 내딛기 × 10번' }),
+    C.armsStraight('inv'),
+    C.legsStraight('inv', { good: '거꾸로일 때 다리를 쭉 폈어요', prob: '거꾸로일 때 다리가 굽혀졌어요', fix: '무릎을 쭉 펴고 발끝까지 뻗어요', why: '다리가 곧아야 바퀴처럼 크게 돌아요', drill: '바닥에 그은 선 위에서 다리 쭉 펴고 옆돌기 × 5번' }),
+    C.overTop('inv'), C.landChest('land', 65, 45)] },
+  spring: { name: '핸드스프링(앞·뒤)', short: '핸드스프링', kind: 'invert', scenes: { start: '출발', inv: '손 짚기', land: '착지' }, checks: [
+    C.armsUp('start', { good: '팔을 귀 옆에 붙이고 출발했어요', prob: '출발할 때 팔이 내려가 있어요', fix: '팔을 귀 옆에 붙이고 출발해요', why: '팔과 몸이 일자여야 바닥을 세게 밀어낼 수 있어요', drill: '팔 귀 옆에 붙이고 서서 10초 버티기 × 3번' }),
+    C.armsStraight('inv'),
+    C.armsUp('inv', { good: '손 짚을 때 어깨를 활짝 열었어요', prob: '손 짚을 때 어깨가 닫혀 있어요', fix: '팔과 몸이 일자가 되게 어깨를 열어요', why: '어깨가 열려야 손으로 바닥을 튕겨 낼 수 있어요', drill: '벽에 등 대고 팔을 귀 옆으로 쭉 올려 붙이기 10초 × 3번' }),
+    C.bodyLine('inv'), C.landKnee('land'), C.landChest('land', 65, 45)] },
+};
+let moveId = 'back';
+try { if (MOVES[localStorage.getItem('acro-move')]) moveId = localStorage.getItem('acro-move'); } catch {}
+const MV = () => MOVES[moveId];
+function sceneKeys() { return Object.keys(MV().scenes); }
 function evaluate() {
   const res = [];
-  for (const c of CHECKS) {
-    if (c.air && D.m.weak) { res.push({ c, state: 'na' }); continue; }
-    const x = c.get();
+  for (const c of MV().checks) {
+    if ((c.air && D.m.weak) || (c.land && D.m.noLand)) { res.push({ c, state: 'na' }); continue; }
+    const x = c.get ? c.get() : val(D.m[c.m], c.key);
     if (x == null) { res.push({ c, state: 'na' }); continue; }
     const j = c.judge(x);
-    res.push(j ? { c, state: 'ng', dir: j[0], sev: j[1], msg: c[j[0]] } : { c, state: 'ok' });
+    res.push(j ? { c, state: 'ng', dir: j[0], sev: j[1], msg: c[j[0]], x } : { c, state: 'ok', x });
   }
   return res;
 }
+function drawMoves() {
+  document.querySelectorAll('.moves').forEach(box => {
+    box.innerHTML = Object.entries(MOVES).map(([id, m]) => `<button data-id="${id}" aria-pressed="${id === moveId}">${m.short}</button>`).join('');
+  });
+}
+function setMove(id) {
+  moveId = id; try { localStorage.setItem('acro-move', id); } catch {}
+  drawMoves();
+  $('#camHint').textContent = MV().kind === 'invert' ? '옆에서 찍고, 일어서면 다시 눌러요' : '옆에서 찍고, 착지까지 끝나면 다시 눌러요';
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.moves button'); if (!b) return;
+  const inResult = !!b.closest('#moveSwitch');
+  setMove(b.dataset.id);
+  if (inResult) { $('#moveSwitch').hidden = true; reanalyse(); }
+});
+setMove(moveId);
 
 /* ---------- 흐름 ---------- */
 let history = [], R = null;
@@ -428,7 +510,7 @@ async function start(file) {
   stopCam(); stopPlay(); $('#holder').appendChild(v); live.clear();
   while (busy) await new Promise(r => setTimeout(r, 30));
   show('sScan'); $('#scanTxt').textContent = '동작을 살펴보고 있어요';
-  document.querySelectorAll('#track span').forEach(s => s.classList.remove('on'));
+  $('#track').innerHTML = Object.values(MV().scenes).map(n => `<span>${n}</span>`).join('');
   try { await loadVideo(file); await fixDuration(); }
   catch { return fail('영상을 열지 못했어요', 'MP4나 MOV 영상으로 다시 해 주세요.'); }
   W = v.videoWidth; H = v.videoHeight; dur = Math.max(0.1, (isFinite(v.duration) ? v.duration : 0) - 0.02);
@@ -442,22 +524,35 @@ async function start(file) {
       await seekTo(t);
       const lm = await sense(); frames.push(makeFrame(t, lm));
       paintFrame(cv, lm, 480);
-      const k = Math.min(3, Math.floor((i / n) * 4));
+      const nS = sceneKeys().length, k = Math.min(nS - 1, Math.floor((i / n) * nS));
       document.querySelectorAll('#track span').forEach((s, x) => s.classList.toggle('on', x <= k));
     }
     if (p.reset) p.reset();
-    D = { frames, m: findMoments(frames) };
+    D = { frames, m: null };
   } catch (e) { console.error(e); return fail('자세 인식을 준비하지 못했어요', '인터넷 연결을 확인하고 다시 해 주세요.'); }
   if (!D.frames.some(f => f.ok)) return fail('몸을 잘 찾지 못했어요', '이렇게 다시 찍어 주세요.');
-  if (!D.m) return fail('점프 장면을 찾지 못했어요', '준비 자세부터 착지까지 다 나오게 찍어 주세요.');
   $('#scanTxt').textContent = '거의 다 됐어요';
-  D.snaps = {};
-  for (const m of KEYS) D.snaps[m] = await makeSnap(D.m[m]);
-  R = evaluate();
-  buildResult();
-  $('#pbox').prepend(v); v.currentTime = D.m.prep; $('#scrub').max = dur;
+  if (!(await judgeAll(true))) return;
+  $('#pbox').prepend(v); v.currentTime = D.m[sceneKeys()[0]]; $('#scrub').max = dur;
   show('sRes');
 }
+async function judgeAll(first) {
+  D.m = MV().kind === 'invert' ? findInvert(D.frames) : findSalto(D.frames);
+  if (!D.m) {
+    fail(MV().kind === 'invert' ? '거꾸로 서는 장면을 찾지 못했어요' : '점프 장면을 찾지 못했어요',
+      `${MV().name}을(를) 고른 게 맞는지 보고, 시작부터 끝까지 다 나오게 찍어 주세요.`);
+    return false;
+  }
+  D.snaps = {};
+  for (const m of sceneKeys()) D.snaps[m] = await makeSnap(D.m[m]);
+  R = evaluate(); buildResult(first);
+  return true;
+}
+async function reanalyse() {
+  stopPlay(); $('#holder').appendChild(v);
+  if (await judgeAll(false)) { $('#pbox').prepend(v); v.currentTime = D.m[sceneKeys()[0]]; show('sRes'); }
+}
+$('#moveTag').onclick = () => { $('#moveSwitch').hidden = !$('#moveSwitch').hidden; };
 function fail(title, sub) { $('#failTitle').textContent = title; $('#failSub').textContent = sub; show('sFail'); }
 
 /* ---------- 그리기 ---------- */
@@ -500,35 +595,81 @@ async function makeSnap(t) {
   if (pts) skel(ctx, pts, 4);
   return { c, pts };
 }
-function paintSnap(target, snap, joints) {
+const SIDES = {
+  knee: [[23, 25, [27, 29, 31]], [24, 26, [28, 30, 32]]],
+  arm: [[23, 11, [13, 15, 17, 19, 21]], [24, 12, [14, 16, 18, 20, 22]]],
+  elbow: [[11, 13, [15, 17, 19, 21]], [12, 14, [16, 18, 20, 22]]],
+  hip: [[11, 23, [25, 27, 29, 31]], [12, 24, [26, 28, 30, 32]]],
+};
+const angAt = (a, b, c) => { const v1 = [a.x - b.x, a.y - b.y], v2 = [c.x - b.x, c.y - b.y]; return Math.acos(clamp((v1[0] * v2[0] + v1[1] * v2[1]) / (Math.hypot(...v1) * Math.hypot(...v2) || 1), -1, 1)) * 180 / Math.PI; };
+const rot = (p, o, r) => ({ ...p, x: o.x + (p.x - o.x) * Math.cos(r) - (p.y - o.y) * Math.sin(r), y: o.y + (p.x - o.x) * Math.sin(r) + (p.y - o.y) * Math.cos(r) });
+function goalPose(pts, goal) {
+  // 내 자세에서 고칠 관절만 목표 각도로 돌려 '이렇게 해요' 자세를 만든다
+  const g = pts.map(p => ({ ...p }));
+  if (SIDES[goal.type]) {
+    for (const [a, b, moving] of SIDES[goal.type]) {
+      if ([a, b, moving[0]].some(i => g[i].v < 0.4)) continue;
+      const cur = angAt(g[a], g[b], g[moving[0]]), d = (goal.target - cur) * Math.PI / 180;
+      const tryA = rot(g[moving[0]], g[b], d), tryB = rot(g[moving[0]], g[b], -d);
+      const r = Math.abs(angAt(g[a], g[b], tryA) - goal.target) <= Math.abs(angAt(g[a], g[b], tryB) - goal.target) ? d : -d;
+      for (const i of moving) g[i] = rot(g[i], g[b], r);
+    }
+  } else if (goal.type === 'lean') {
+    const hip = { x: (g[23].x + g[24].x) / 2, y: (g[23].y + g[24].y) / 2 }, sh = { x: (g[11].x + g[12].x) / 2, y: (g[11].y + g[12].y) / 2 };
+    const cur = Math.atan2(sh.x - hip.x, hip.y - sh.y), want = Math.sign(cur) * goal.target * Math.PI / 180;
+    for (let i = 0; i <= 22; i++) g[i] = rot(g[i], hip, want - cur);
+  } else if (goal.type === 'up') {
+    const tor = Math.hypot((g[11].x + g[12].x - g[23].x - g[24].x) / 2, (g[11].y + g[12].y - g[23].y - g[24].y) / 2);
+    const lift = Math.max(0, goal.target - (goal.now || 0)) * tor;
+    for (const p of g) p.y -= lift;
+  } else return null;
+  return g;
+}
+function ghost(ctx, pts) {
+  ctx.save(); ctx.strokeStyle = css('--good'); ctx.lineWidth = 4; ctx.setLineDash([7, 6]); ctx.lineCap = 'round';
+  ctx.beginPath();
+  for (const [i, j] of BONES) if (pts[i].v > 0.4 && pts[j].v > 0.4) { ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[j].x, pts[j].y); }
+  ctx.stroke();
+  if (pts[0].v > 0.4) { ctx.beginPath(); ctx.arc(pts[0].x, pts[0].y, 9, 0, 7); ctx.stroke(); }
+  ctx.restore();
+}
+function paintSnap(target, snap, joints, goal) {
+  if (goal && snap.pts) {
+    target.width = SW; target.height = SH;
+    const ctx = target.getContext('2d'); ctx.drawImage(snap.c, 0, 0);
+    const g = goalPose(snap.pts, goal); if (g) ghost(ctx, g);
+    if (joints) rings(ctx, snap.pts, joints, 4);
+    return;
+  }
   target.width = SW; target.height = SH;
   const ctx = target.getContext('2d'); ctx.drawImage(snap.c, 0, 0);
   if (joints && snap.pts) rings(ctx, snap.pts, joints, 4);
 }
 
 /* ---------- 결과 화면 ---------- */
-function buildResult() {
+function buildResult(first) {
+  $('#moveTag').textContent = `${MV().name} 기준 · 바꾸기`;
   const ng = R.filter(r => r.state === 'ng').sort((a, b) => b.sev - a.sev);
   const ok = R.filter(r => r.state === 'ok'), checked = ok.length + ng.length;
   const top = ng.slice(0, 3);
   $('#rTitle').textContent = !checked ? '잘 보이지 않았어요' : ng.length > 3 ? `고칠 점 ${ng.length}개 중 3개부터 고쳐요` : ng.length ? `고칠 점이 ${ng.length}개 있어요` : '아주 좋아요! 고칠 점이 없어요';
   let chips = `<span class="chip">${checked}개 중 ${ok.length}개 통과</span>`;
-  const prev = history.at(-1);
+  const prev = first ? history.at(-1) : history.at(-2);
   if (prev && checked) {
     const d = ok.length - prev.ok;
     chips += d > 0 ? `<span class="chip up">지난번보다 ${d}개 더 잘했어요</span>` : d < 0 ? `<span class="chip down">지난번보다 ${-d}개 줄었어요</span>` : '<span class="chip">지난번과 같아요</span>';
   }
   $('#rChips').innerHTML = chips;
-  history.push({ ok: ok.length });
+  if (first) history.push({ ok: ok.length }); else if (history.length) history[history.length - 1] = { ok: ok.length };
 
   // 네 장면 한눈에
   const flow = $('#flow'); flow.innerHTML = '';
-  for (const m of KEYS) {
+  for (const m of sceneKeys()) {
     const rs = R.filter(r => r.c.m === m), bad = rs.some(r => r.state === 'ng'), na = rs.every(r => r.state === 'na');
     const cls = na ? 'na' : bad ? 'ng' : 'ok';
-    const b = document.createElement('button'); b.className = cls; b.setAttribute('aria-label', `${MOM[m]} 장면 느리게 보기`);
+    const b = document.createElement('button'); b.className = cls; b.setAttribute('aria-label', `${MV().scenes[m]} 장면 느리게 보기`);
     const cv = document.createElement('canvas'); paintSnap(cv, D.snaps[m], bad ? rs.filter(r => r.state === 'ng').flatMap(r => r.c.joints) : null);
-    b.append(cv); b.insertAdjacentHTML('beforeend', `<b>${MOM[m]}</b><small>${na ? '잘 안 보여요' : bad ? '고쳐요' : '좋아요'}</small>`);
+    b.append(cv); b.insertAdjacentHTML('beforeend', `<b>${MV().scenes[m]}</b><small>${na ? '잘 안 보여요' : bad ? '고쳐요' : '좋아요'}</small>`);
     b.onclick = () => slowAt(D.m[m]);
     flow.append(b);
   }
@@ -545,9 +686,9 @@ function buildResult() {
   } else {
     box.innerHTML = top.map((r, i) => `
       <article class="issue">
-        <div class="ih"><span class="num">${i + 1}</span><span class="when">${MOM[r.c.m]} 장면</span><span class="sev s${r.sev}">${r.sev === 2 ? '꼭 고쳐요' : '조금 고쳐요'}</span></div>
+        <div class="ih"><span class="num">${i + 1}</span><span class="when">${MV().scenes[r.c.m]} 장면</span><span class="sev s${r.sev}">${r.sev === 2 ? '꼭 고쳐요' : '조금 고쳐요'}</span></div>
         <div class="body">
-          <canvas aria-label="내 ${MOM[r.c.m]} 자세, 고칠 곳에 빨간 동그라미"></canvas>
+          <div><canvas aria-label="내 ${MV().scenes[r.c.m]} 자세와 초록 점선 목표 자세"></canvas>${r.msg.goal ? '<p class="legend" style="margin:6px 0 0"><span><i></i>나</span><span><i class="goal"></i>목표</span></p>' : ''}</div>
           <div>
             <p class="prob">${r.msg.prob}</p>
             <h3>${r.msg.fix}</h3>
@@ -557,7 +698,7 @@ function buildResult() {
         <p class="drill"><b>이렇게 연습해요</b>${r.msg.drill}</p>
         <button class="slow" data-t="${D.m[r.c.m]}">이 장면 느리게 보기</button>
       </article>`).join('');
-    box.querySelectorAll('.issue').forEach((el, i) => paintSnap(el.querySelector('canvas'), D.snaps[top[i].c.m], top[i].c.joints));
+    box.querySelectorAll('.issue').forEach((el, i) => { const r = top[i], g = r.msg.goal && { ...r.msg.goal, now: r.x }; paintSnap(el.querySelector('canvas'), D.snaps[r.c.m], r.c.joints, g); });
   }
   const na = R.some(r => r.c.air && r.state === 'na');
   if (na && top.length) box.insertAdjacentHTML('beforeend', '<p class="note" style="margin:0">공중 장면은 몸이 잘 안 보여서 점검하지 않았어요. 조금 더 멀리서, 밝은 곳에서 찍어 보세요.</p>');
