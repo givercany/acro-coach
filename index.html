@@ -74,10 +74,14 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
 .moves.dark button[aria-pressed="true"]{background:#fff;color:#2b211a;border-color:#fff}
 .frame{top:52%}
 .home{border:0;background:none;color:var(--muted);font-size:15px;font-weight:600;cursor:pointer;padding:8px 0;align-self:flex-start}
-.home.dark{position:absolute;z-index:2;left:12px;bottom:calc(150px + env(safe-area-inset-bottom,0px));color:#fff;background:rgb(0 0 0/.35);border-radius:999px;padding:8px 14px;font-size:14px}
+.home.dark{position:absolute;z-index:2;left:12px;bottom:calc(64px + env(safe-area-inset-bottom,0px));color:#fff;background:rgb(0 0 0/.35);border-radius:999px;padding:8px 14px;font-size:14px}
 #rec{font-variant-numeric:tabular-nums;font-weight:700;background:#d23b2c;color:#fff;border-radius:8px;padding:3px 12px}
 .cambot{position:absolute;left:0;right:0;bottom:0;padding:24px 20px calc(22px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:12px;background:linear-gradient(transparent,rgb(0 0 0/.65));z-index:1}
 #camHint{margin:0;font-size:16px;font-weight:600;text-align:center}
+.timer{display:grid;grid-template-columns:repeat(3,auto);gap:6px}
+.timer button{min-height:38px;border-radius:999px;border:1px solid rgb(255 255 255/.4);background:rgb(0 0 0/.35);color:#fff;font-size:14px;font-weight:700;padding:0 14px;cursor:pointer}
+.timer button[aria-pressed="true"]{background:#fff;color:#2b211a;border-color:#fff}
+.count{position:absolute;inset:0;display:grid;place-items:center;font-size:140px;font-weight:800;color:#fff;text-shadow:0 4px 24px rgb(0 0 0/.6);z-index:3;pointer-events:none}
 .shutter{width:86px;height:86px;border-radius:50%;border:5px solid #fff;background:transparent;display:grid;place-items:center;cursor:pointer;padding:0}
 .shutter i{width:64px;height:64px;border-radius:50%;background:#e0412f;transition:all .15s}
 .shutter.on i{width:32px;height:32px;border-radius:8px}
@@ -87,10 +91,12 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
 <section class="scr" id="sCam">
   <video id="cam" playsinline muted autoplay></video>
   <div class="frame"><span>몸 전체가 이 안에 들어오게</span></div>
+  <div class="count" id="count" hidden></div>
   <button class="home dark" aria-label="처음 화면으로">← <span id="modeName">간단 비교</span></button>
   <div class="camtop"><div class="moves dark" role="group" aria-label="찍을 동작"></div><span id="rec" hidden>0.0초</span></div>
   <div class="cambot">
     <p id="camHint">옆에서 찍고, 착지까지 끝나면 다시 눌러요</p>
+    <div class="timer" id="timer" role="group" aria-label="셀프 타이머"><button data-t="0">타이머 끔</button><button data-t="3">3초 뒤</button><button data-t="10">10초 뒤</button></div>
     <button class="shutter" id="shutter" aria-label="녹화 시작"><i></i></button>
     <label class="lib">찍어 둔 영상 고르기<input type="file" accept="video/*" id="pickCam"></label>
   </div>
@@ -324,6 +330,7 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
       <button class="movetag" id="moveTag">백텀블링 기준 · 바꾸기</button>
       <h1 id="rTitle">고칠 점이 2개 있어요</h1>
       <div class="chips" id="rChips"></div>
+      <button class="btn two" id="saveImg" style="min-height:48px;font-size:16px;margin-top:6px">피드백을 사진으로 저장·공유</button>
       <div class="moves" id="moveSwitch" role="group" aria-label="동작 바꾸기" hidden></div>
     </div>
     <div class="flow" id="flow"></div>
@@ -352,6 +359,18 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
   </div>
 </section>
 
+<style>
+.shareview{position:fixed;inset:0;z-index:20;background:rgb(14 11 9/.92);display:flex;flex-direction:column;align-items:center;gap:12px;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));overflow:auto}
+.shareview img{width:100%;max-width:520px;border-radius:12px;-webkit-touch-callout:default}
+.shareview p{margin:0;color:#f4ebde;font-size:15px;text-align:center}
+.shareview .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:520px}
+.shareview .row2 .btn{min-height:50px;font-size:16px}
+</style>
+<div class="shareview" id="shareView" hidden>
+  <p id="shareMsg">사진을 길게 눌러 저장하세요</p>
+  <img id="shareImg" alt="피드백 요약 사진">
+  <div class="row2"><button class="btn" id="shareBtn">공유하기</button><button class="btn two" id="shareClose">닫기</button></div>
+</div>
 <div id="holder"></div>
 
 <script>
@@ -431,6 +450,7 @@ async function startCam() {
   } catch (e) { camOK = false; show('sPick'); }
 }
 function stopCam() {
+  cancelCount();
   if (recorder && recorder.state === 'recording') { recorder.onstop = null; recorder.stop(); }
   clearInterval(recTimer); $('#rec').hidden = true; $('#shutter').classList.remove('on');
   if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
@@ -440,9 +460,21 @@ function pickType() {
     if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) return t;
   return '';
 }
-$('#shutter').onclick = () => {
-  if (!stream) return startCam();
-  if (recorder && recorder.state === 'recording') return recorder.stop();
+let timerSec = 0, counting = null, autoStop = 0, actx = null;
+try { timerSec = +(localStorage.getItem('acro-timer') || 0); } catch {}
+function drawTimer() { document.querySelectorAll('#timer button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.t === timerSec)); }
+$('#timer').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || counting) return; timerSec = +b.dataset.t; try { localStorage.setItem('acro-timer', timerSec); } catch {} drawTimer(); });
+drawTimer();
+function beep(hi) {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = hi ? 1320 : 880; g.gain.value = 0.15; o.connect(g); g.connect(actx.destination);
+    o.start(); o.stop(actx.currentTime + (hi ? 0.35 : 0.12));
+  } catch {}
+}
+function cancelCount() { clearInterval(counting); counting = null; $('#count').hidden = true; }
+function beginRec() {
   const type = pickType();
   recorder = new MediaRecorder(stream, type ? { mimeType: type, videoBitsPerSecond: 6000000 } : undefined);
   chunks = [];
@@ -454,11 +486,27 @@ $('#shutter').onclick = () => {
   };
   recorder.start(250);
   recStart = performance.now(); $('#rec').hidden = false; $('#shutter').classList.add('on');
-  $('#camHint').textContent = '착지까지 끝나면 다시 눌러요';
+  // 타이머로 찍을 때는 혼자 찍는 경우라서 6초 뒤 저절로 멈춘다
+  autoStop = timerSec ? 6 : MAX_SEC;
+  $('#camHint').textContent = timerSec ? '동작을 시작하세요! 6초 뒤 저절로 멈춰요' : '착지까지 끝나면 다시 눌러요';
   recTimer = setInterval(() => {
-    const s = (performance.now() - recStart) / 1000; $('#rec').textContent = s.toFixed(1) + '초';
-    if (s >= MAX_SEC && recorder.state === 'recording') recorder.stop();
+    const s = (performance.now() - recStart) / 1000;
+    $('#rec').textContent = timerSec ? `남은 ${Math.max(0, autoStop - s).toFixed(0)}초` : s.toFixed(1) + '초';
+    if (s >= autoStop && recorder.state === 'recording') { if (timerSec) beep(true); recorder.stop(); }
   }, 100);
+}
+$('#shutter').onclick = () => {
+  if (!stream) return startCam();
+  if (counting) return cancelCount();
+  if (recorder && recorder.state === 'recording') return recorder.stop();
+  if (!timerSec) return beginRec();
+  let n = timerSec; const c = $('#count'); c.hidden = false; c.textContent = n; beep(false);
+  $('#camHint').textContent = '자리로 가서 준비하세요 · 누르면 취소';
+  counting = setInterval(() => {
+    n--;
+    if (n <= 0) { cancelCount(); beep(true); beginRec(); return; }
+    c.textContent = n; beep(false);
+  }, 1000);
 };
 const onPick = input => input.addEventListener('change', () => { const f = input.files[0]; input.value = ''; if (f) (mode === 'quick' ? addClip(f) : start(f)); });
 onPick($('#pick')); onPick($('#pickCam'));
@@ -1154,6 +1202,109 @@ function eLoop() {
   requestAnimationFrame(eLoop);
 }
 requestAnimationFrame(eLoop);
+
+/* ---------- 피드백 한 장 사진 만들기 ---------- */
+function wrapLines(ctx, text, maxW) {
+  const out = []; let line = '';
+  for (const ch of text) {
+    const t = line + ch;
+    if (ctx.measureText(t).width > maxW && line) { out.push(line); line = ch.trim() ? ch : ''; } else line = t;
+  }
+  if (line) out.push(line); return out;
+}
+function makeShareImage() {
+  const Wd = 1080, P = 56, F = '"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif';
+  const col = { bg: '#f6efe4', card: '#fffaf2', line: '#e8dccb', ink: '#2b211a', muted: '#857362', acc: '#c0582f', good: '#239a6b', bad: '#d23b2c', soft: '#f3e3d3' };
+  const ng = R.filter(r => r.state === 'ng').sort((a, b) => b.sev - a.sev), ok = R.filter(r => r.state === 'ok');
+  const checked = ok.length + ng.length, list = ng.slice(0, 3), keys = sceneKeys();
+  const cv = document.createElement('canvas'), ctx = cv.getContext('2d');
+  const run = draw => {
+    let y = P;
+    const text = (t, size, weight, color, x, maxW, gap = 1.45) => {
+      ctx.font = `${weight} ${size}px ${F}`; ctx.fillStyle = color; ctx.textBaseline = 'top';
+      const ls = wrapLines(ctx, t, maxW); if (draw) ls.forEach((l, i) => ctx.fillText(l, x, y + i * size * gap));
+      return ls.length * size * gap;
+    };
+    if (draw) { ctx.fillStyle = col.bg; ctx.fillRect(0, 0, Wd, cv.height); }
+    y += text(`아크로 자세 코치 · ${MV().name} · ${new Date().toLocaleDateString('ko-KR')}`, 30, 600, col.muted, P, Wd - P * 2);
+    y += 10;
+    y += text(ng.length ? `고칠 점 ${ng.length}개 · ${checked}개 중 ${ok.length}개 통과` : `모두 통과! ${checked}개 중 ${ok.length}개`, 60, 800, col.ink, P, Wd - P * 2, 1.3);
+    if (ng.length > 3) y += text('가장 중요한 3개만 담았어요', 30, 600, col.muted, P, Wd - P * 2);
+    y += 24;
+    // 장면 사진 줄
+    const gap = 16, tw = (Wd - P * 2 - gap * (keys.length - 1)) / keys.length, th = tw * 4 / 3;
+    keys.forEach((m, i) => {
+      const rs = R.filter(r => r.c.m === m), bad = rs.some(r => r.state === 'ng'), na = rs.every(r => r.state === 'na');
+      const x = P + i * (tw + gap);
+      if (draw) {
+        const t = document.createElement('canvas'); paintSnap(t, D.snaps[m], bad ? rs.filter(r => r.state === 'ng').flatMap(r => r.c.joints) : null);
+        ctx.drawImage(t, x, y, tw, th);
+        ctx.lineWidth = 8; ctx.strokeStyle = na ? col.line : bad ? col.bad : col.good; ctx.strokeRect(x + 4, y + 4, tw - 8, th - 8);
+        ctx.font = `700 30px ${F}`; ctx.fillStyle = col.ink; ctx.textAlign = 'center'; ctx.fillText(MV().scenes[m], x + tw / 2, y + th + 12);
+        ctx.font = `700 26px ${F}`; ctx.fillStyle = na ? col.muted : bad ? col.bad : col.good; ctx.fillText(na ? '잘 안 보여요' : bad ? '고쳐요' : '좋아요', x + tw / 2, y + th + 52);
+        ctx.textAlign = 'left';
+      }
+    });
+    y += th + 100;
+    // 고칠 점 카드
+    list.forEach((r, i) => {
+      const cy = y, iw = 300, ih = 400, tx = P + 32 + iw + 32, tmax = Wd - P - 32 - tx;
+      let yy = cy + 32, h1 = 0;
+      y = yy;
+      y += text(`${i + 1}. ${MV().scenes[r.c.m]} 장면 · ${r.sev === 2 ? '꼭 고쳐요' : '조금 고쳐요'}`, 28, 700, r.sev === 2 ? col.bad : col.acc, tx, tmax) + 8;
+      y += text(r.msg.fix, 44, 800, col.ink, tx, tmax, 1.35) + 14;
+      y += text('왜?  ' + r.msg.why, 30, 500, col.muted, tx, tmax) + 14;
+      y += text('어떻게?', 30, 800, col.acc, tx, tmax);
+      r.msg.steps.forEach((st, k) => { y += text(`${k + 1}. ${st}`, 32, 600, col.ink, tx, tmax); });
+      h1 = Math.max(y - cy + 28, ih + 64);
+      y = cy + h1 + 8;
+      const drillH = (() => { const yy0 = y; y += text('연습  ' + r.msg.drill, 30, 600, col.acc, P + 32, Wd - P * 2 - 64); const d = y - yy0; y = yy0; return d; })();
+      const total = h1 + drillH + 40;
+      if (draw) {
+        ctx.fillStyle = col.card; ctx.strokeStyle = col.line; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.roundRect(P, cy, Wd - P * 2, total, 28); ctx.fill(); ctx.stroke();
+        const t = document.createElement('canvas'); paintSnap(t, D.snaps[r.c.m], r.c.joints, r.msg.goal && { ...r.msg.goal, now: r.x });
+        ctx.drawImage(t, P + 32, cy + 32, iw, ih);
+      }
+      if (draw) {
+        // 오른쪽 글을 실제로 그린다
+        y = cy + 32;
+        y += text(`${i + 1}. ${MV().scenes[r.c.m]} 장면 · ${r.sev === 2 ? '꼭 고쳐요' : '조금 고쳐요'}`, 28, 700, r.sev === 2 ? col.bad : col.acc, tx, tmax) + 8;
+        y += text(r.msg.fix, 44, 800, col.ink, tx, tmax, 1.35) + 14;
+        y += text('왜?  ' + r.msg.why, 30, 500, col.muted, tx, tmax) + 14;
+        y += text('어떻게?', 30, 800, col.acc, tx, tmax);
+        r.msg.steps.forEach((st, k) => { y += text(`${k + 1}. ${st}`, 32, 600, col.ink, tx, tmax); });
+        y = cy + h1 + 8;
+        text('연습  ' + r.msg.drill, 30, 600, col.acc, P + 32, Wd - P * 2 - 64);
+      }
+      y = cy + total + 28;
+    });
+    if (!list.length) { y += text('같은 동작을 더 높이, 더 깔끔하게 반복해 봐요.', 36, 600, col.good, P, Wd - P * 2) + 20; }
+    y += text('처음 배우는 아이 기준의 일반적인 코칭 기준이에요. 코치님 지도가 우선이에요.', 26, 500, col.muted, P, Wd - P * 2);
+    return y + P;
+  };
+  cv.width = Wd; cv.height = 4000; const h = run(false);
+  cv.height = Math.ceil(h); run(true);
+  return cv;
+}
+let shareBlob = null;
+$('#saveImg').onclick = () => {
+  const cv = makeShareImage();
+  $('#shareImg').src = cv.toDataURL('image/jpeg', 0.9);
+  shareBlob = null; cv.toBlob(b => shareBlob = b, 'image/jpeg', 0.9);
+  const canShare = !!(navigator.share && navigator.canShare);
+  $('#shareBtn').hidden = !canShare;
+  $('#shareMsg').textContent = canShare ? '공유하기를 누르거나, 사진을 길게 눌러 저장하세요' : '사진을 길게 눌러 저장하세요';
+  $('#shareView').hidden = false;
+};
+$('#shareClose').onclick = () => { $('#shareView').hidden = true; };
+$('#shareBtn').onclick = async () => {
+  try {
+    const file = new File([shareBlob], `아크로코치-${MV().short}.jpg`, { type: 'image/jpeg' });
+    if (navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: '아크로 자세 코치 피드백' });
+    else throw new Error('no');
+  } catch (e) { if (e && e.name !== 'AbortError') $('#shareMsg').textContent = '여기서는 공유가 안 돼요. 사진을 길게 눌러 저장하세요.'; }
+};
 
 show('sHome');
 </script>
