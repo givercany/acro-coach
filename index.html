@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>아크로 자세 코치</title>
-<meta name="claude:search" content="동작마다 앞·옆·뒤 중 어디서 찍을지 그림으로 안내하고, 찍기 전에 카메라가 서는 자리와 방향을 알려 주고, 결과를 믿어도 되는지 신호등으로 보여 주며, 고칠 점 하나를 목표로 다시 찍게 하는 앱. 간단 비교(찍은 영상을 원하는 속도로 재생해 보고 지난 영상과 나란히 보기)와 AI 상세 분석 중 고를 수 있는, 상세 분석을 고를 수 있는, 백텀블링·앞공중·옆돌기·로조에프·핸드스프링 동작을 골라 찍으면 핵심 장면을 자동으로 찾아 무엇이 문제인지와 고치는 방법, 연습법을 알려 주는 자세 코치 앱. 장면마다 통과·고쳐요 표시, 고칠 관절에 빨간 동그라미와 초록 점선 목표 자세, 느린 재생으로 다시 보기, 다시 찍으면 지난번과 비교. 베이지와 테라코타 색의 모바일 앱. 동작 분석, 폼 교정, 체조 코칭.">
+<title>덤블링 코치</title>
+<meta name="claude:search" content="덤블링 코치: 동작마다 앞·옆·뒤 중 어디서 찍을지 그림으로 안내하고, 찍기 전에 카메라가 서는 자리와 방향을 알려 주고, 결과를 믿어도 되는지 신호등으로 보여 주며, 고칠 점 하나를 목표로 다시 찍게 하는 앱. 간단 비교(찍은 영상을 원하는 속도로 재생해 보고 지난 영상과 나란히 보기)와 AI 상세 분석 중 고를 수 있는, 상세 분석을 고를 수 있는, 백텀블링·앞공중·옆돌기·로조에프·핸드스프링 동작을 골라 찍으면 핵심 장면을 자동으로 찾아 무엇이 문제인지와 고치는 방법, 연습법을 알려 주는 자세 코치 앱. 장면마다 통과·고쳐요 표시, 고칠 관절에 빨간 동그라미와 초록 점선 목표 자세, 느린 재생으로 다시 보기, 다시 찍으면 지난번과 비교. 베이지와 테라코타 색의 모바일 앱. 동작 분석, 폼 교정, 체조 코칭.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
 <style>
 /* 찍기 → 자동 분석 → 고칠 점. 한 화면에 한 가지 일 */
@@ -63,7 +63,8 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
         <ul><li>동작을 고르고 <strong>정해진 방향</strong>에서 찍기</li><li>AI가 <strong>7가지</strong> 점검 (10~20초)</li><li><strong>왜·어떻게</strong> 고칠지 알려 줘요</li><li>고칠 점 <strong>하나씩</strong> 목표로</li></ul>
       </button>
     </div>
-    <p class="sub" style="margin-top:22px;font-size:14px">처음 배우는 아이 기준으로, 크게 틀린 것만 짚어요.</p>
+    <button class="saved" id="savedBtn" hidden></button>
+    <p class="sub" id="homeNote" style="margin-top:22px;font-size:14px">처음 배우는 아이 기준으로, 크게 틀린 것만 짚어요.</p>
   </div>
 </section>
 
@@ -533,6 +534,12 @@ h2,.player h2{font-size:20px;font-weight:700;letter-spacing:-.02em}
 a.btn{text-decoration:none}
 </style>
 
+<style>
+.saved{margin-top:12px;width:100%;border:0;background:var(--surface);border-radius:20px;padding:18px 20px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.saved b{font-size:18px;color:var(--ink)}
+.saved span{font-size:14px;color:var(--muted)}
+</style>
+
 <script>
 /* 모델 파일 세 개는 base64 텍스트로 함께 실려 있다. 라이브러리가 원래 이름으로 요청하면 풀어서 건넨다. */
 (() => {
@@ -565,7 +572,7 @@ const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const avg = (...v) => { v = v.filter(x => x != null); return v.length ? v.reduce((a, b) => a + b) / v.length : null; };
 const med = v => { v = v.filter(x => x != null).sort((a, b) => a - b); return v.length ? v[v.length >> 1] : null; };
-const FPS = 15, MAX_SEC = 8, STEP = 1 / 30;
+const FPS = 15, MAX_SEC = 10, STEP = 1 / 30;
 function show(id) { document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id)); scrollTo(0, 0); }
 
 /* ---------- 영상 ---------- */
@@ -774,8 +781,8 @@ function beginRec() {
   $('#coach').hidden = true; $('#frame').className = 'frame';
   recStart = performance.now(); $('#rec').hidden = false; $('#shutter').classList.add('on');
   // 타이머로 찍을 때는 혼자 찍는 경우라서 6초 뒤 저절로 멈춘다
-  autoStop = timerSec ? 6 : MAX_SEC;
-  $('#camHint').textContent = timerSec ? '동작을 시작하세요! 6초 뒤 저절로 멈춰요' : '착지까지 끝나면 다시 눌러요';
+  autoStop = MAX_SEC;
+  $('#camHint').textContent = timerSec ? '동작을 시작하세요! 10초 뒤 저절로 멈춰요' : '착지까지 끝나면 다시 눌러요';
   recTimer = setInterval(() => {
     const s = (performance.now() - recStart) / 1000;
     $('#rec').textContent = timerSec ? `남은 ${Math.max(0, autoStop - s).toFixed(0)}초` : s.toFixed(1) + '초';
@@ -1093,6 +1100,7 @@ setMove(moveId);
 /* ---------- 흐름 ---------- */
 let history = [], R = null;
 async function start(file) {
+  if (!fromEye) dbSave(file);
   stopCam(); stopPlay(); $('#holder').appendChild(v); live.clear();
   while (busy || camBusy) await new Promise(r => setTimeout(r, 30));
   show('sScan'); $('#scanTxt').textContent = '동작을 살펴보고 있어요';
@@ -1441,8 +1449,60 @@ function waitLoaded(el) {
     el.onerror = () => { clearTimeout(tm); bad(); };
   });
 }
+/* 최근 영상 3개를 이 휴대폰 브라우저에 저장한다 (다른 곳으로 보내지 않음) */
+const DB = { name: 'dumbling-coach', store: 'clips', db: null };
+function dbOpen() {
+  if (DB.db) return Promise.resolve(DB.db);
+  return new Promise((ok, bad) => {
+    try {
+      const r = indexedDB.open(DB.name, 1);
+      r.onupgradeneeded = () => r.result.createObjectStore(DB.store, { keyPath: 'id', autoIncrement: true });
+      r.onsuccess = () => ok(DB.db = r.result); r.onerror = () => bad(r.error);
+    } catch (e) { bad(e); }
+  });
+}
+async function dbAll() {
+  try { const db = await dbOpen(); return await new Promise(ok => { const q = db.transaction(DB.store).objectStore(DB.store).getAll(); q.onsuccess = () => ok(q.result || []); q.onerror = () => ok([]); }); }
+  catch { return []; }
+}
+async function dbSave(blob) {
+  try {
+    const db = await dbOpen();
+    await new Promise(ok => { const t = db.transaction(DB.store, 'readwrite'); t.objectStore(DB.store).add({ blob, at: Date.now() }); t.oncomplete = ok; t.onerror = ok; });
+    const all = await dbAll();
+    if (all.length > 3) await new Promise(ok => { const t = db.transaction(DB.store, 'readwrite'); all.slice(0, all.length - 3).forEach(r => t.objectStore(DB.store).delete(r.id)); t.oncomplete = ok; t.onerror = ok; });
+  } catch {}
+  showSaved();
+}
+async function dbClear() { try { const db = await dbOpen(); await new Promise(ok => { const t = db.transaction(DB.store, 'readwrite'); t.objectStore(DB.store).clear(); t.oncomplete = ok; t.onerror = ok; }); } catch {} showSaved(); }
+async function showSaved() {
+  const n = (await dbAll()).length, b = $('#savedBtn');
+  b.hidden = !n; b.innerHTML = `<b>저장된 영상 ${n}개 보기</b><span>최근 3개까지 이 휴대폰에 저장돼요</span>`;
+}
+const when = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+async function makeClip(blob, at) {
+  const el = document.createElement('video');
+  el.muted = true; el.playsInline = true; el.setAttribute('playsinline', ''); el.preload = 'auto';
+  el.src = URL.createObjectURL(blob);
+  await waitLoaded(el);
+  const th = document.createElement('canvas'); th.width = 88; th.height = 116;
+  await new Promise(r => { el.onseeked = r; el.currentTime = Math.min(el.duration * 0.4, el.duration - 0.05); setTimeout(r, 1500); });
+  const sc = Math.max(88 / el.videoWidth, 116 / el.videoHeight);
+  th.getContext('2d').drawImage(el, (88 - el.videoWidth * sc) / 2, (116 - el.videoHeight * sc) / 2, el.videoWidth * sc, el.videoHeight * sc);
+  el.onseeked = null; el.currentTime = 0;
+  return { blob, el, th, ar: el.videoWidth / el.videoHeight || 0.56, at };
+}
+async function openSaved() {
+  const all = await dbAll(); if (!all.length) return;
+  clips.forEach(c => URL.revokeObjectURL(c.el.src)); clips = [];
+  for (const r of all.slice(-3)) { try { clips.push(await makeClip(r.blob, r.at)); } catch {} }
+  clips.forEach((c, i) => c.n = i + 1);
+  mode = 'quick'; $('#modeName').textContent = MODE_NAME.quick; cmp = null; drawEye(); show('sEye'); eReset();
+}
+$('#savedBtn').onclick = openSaved;
 async function addClip(blob) {
   stopCam();
+  dbSave(blob);
   const el = document.createElement('video');
   el.muted = true; el.playsInline = true; el.setAttribute('playsinline', ''); el.preload = 'auto';
   el.src = URL.createObjectURL(blob);
@@ -1453,7 +1513,7 @@ async function addClip(blob) {
   const sc = Math.max(88 / el.videoWidth, 116 / el.videoHeight);
   th.getContext('2d').drawImage(el, (88 - el.videoWidth * sc) / 2, (116 - el.videoHeight * sc) / 2, el.videoWidth * sc, el.videoHeight * sc);
   el.onseeked = null; el.currentTime = 0;
-  clips.push({ blob, el, th, ar: el.videoWidth / el.videoHeight || 0.56, n: (clips.at(-1)?.n || 0) + 1, at: new Date() });
+  clips.push({ blob, el, th, ar: el.videoWidth / el.videoHeight || 0.56, n: (clips.at(-1)?.n || 0) + 1, at: Date.now() });
   if (clips.length > 3) { const old = clips.shift(); URL.revokeObjectURL(old.el.src); }
   cmp = null; drawEye(); show('sEye'); eReset();
 }
@@ -1466,7 +1526,7 @@ function drawEye() {
   const cur = clips.at(-1), st = $('#stage'); st.innerHTML = '';
   const other = cmp != null ? clips[cmp] : null;
   st.className = 'stage' + (other ? ' two' : '') + (other && cur.ar > 1.1 && other.ar > 1.1 ? ' wide' : '');
-  if (other) st.append(cell(other, `${other.n}번째 (이전)`));
+  if (other) st.append(cell(other, `이전 · ${other.at ? when(other.at) : other.n + '번째'}`));
   st.append(cell(cur, other ? '방금' : ''));
   if (!other) st.querySelector('b').remove();
   $('#eyeTitle').textContent = other ? '나란히 비교' : '방금 찍은 영상';
@@ -1475,7 +1535,7 @@ function drawEye() {
   prev.forEach((c, i) => {
     const b = document.createElement('button'); b.className = 'prev'; b.setAttribute('aria-pressed', cmp === i);
     const cv = document.createElement('canvas'); cv.width = 88; cv.height = 116; cv.getContext('2d').drawImage(c.th, 0, 0);
-    b.append(cv); b.insertAdjacentHTML('beforeend', `<span>${c.n}번째<small>${cmp === i ? '나란히 보는 중' : '누르면 나란히'}</small></span>`);
+    b.append(cv); b.insertAdjacentHTML('beforeend', `<span>${c.at ? when(c.at) : c.n + '번째'}<small>${cmp === i ? '나란히 보는 중' : '누르면 나란히'}</small></span>`);
     b.onclick = () => { cmp = cmp === i ? null : i; drawEye(); eReset(); };
     $('#prevs .prevrow').append(b);
   });
@@ -1536,7 +1596,7 @@ function makeShareImage() {
       return ls.length * size * gap;
     };
     if (draw) { ctx.fillStyle = col.bg; ctx.fillRect(0, 0, Wd, cv.height); }
-    y += text(`아크로 자세 코치 · ${MV().name} · ${new Date().toLocaleDateString('ko-KR')}`, 30, 600, col.muted, P, Wd - P * 2);
+    y += text(`덤블링 코치 · ${MV().name} · ${new Date().toLocaleDateString('ko-KR')}`, 30, 600, col.muted, P, Wd - P * 2);
     y += 10;
     y += text(ng.length ? `고칠 점 ${ng.length}개 · ${checked}개 중 ${ok.length}개 통과` : `모두 통과! ${checked}개 중 ${ok.length}개`, 60, 800, col.ink, P, Wd - P * 2, 1.3);
     if (ng.length > 3) y += text('가장 중요한 3개만 담았어요', 30, 600, col.muted, P, Wd - P * 2);
@@ -1610,13 +1670,36 @@ $('#saveImg').onclick = () => {
 $('#shareClose').onclick = () => { $('#shareView').hidden = true; };
 $('#shareBtn').onclick = async () => {
   try {
-    const file = new File([shareBlob], `아크로코치-${MV().short}.jpg`, { type: 'image/jpeg' });
-    if (navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: '아크로 자세 코치 피드백' });
+    const file = new File([shareBlob], `덤블링코치-${MV().short}.jpg`, { type: 'image/jpeg' });
+    if (navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: '덤블링 코치 피드백' });
     else throw new Error('no');
   } catch (e) { if (e && e.name !== 'AbortError') $('#shareMsg').textContent = '여기서는 공유가 안 돼요. 사진을 길게 눌러 저장하세요.'; }
 };
 
-show('sHome');
+(function boot() {
+  const onLive = location.hostname.endsWith('github.io') || location.hostname === 'localhost';
+  if (!onLive) {
+    // Claude 화면 안에서는 카메라가 막혀 있으므로, 고르는 순간 웹(사파리)에서 바로 카메라가 켜지게 링크로 바꾼다
+    document.querySelectorAll('.mode').forEach(b => {
+      const a = document.createElement('a');
+      a.className = b.className; a.innerHTML = b.innerHTML; a.href = LIVE_URL + '?mode=' + b.dataset.mode;
+      a.target = '_blank'; a.rel = 'noopener'; a.style.textDecoration = 'none';
+      b.replaceWith(a);
+    });
+    document.querySelector('#sHome .sub').textContent = '누르면 웹 화면이 열리고 바로 카메라가 켜져요.';
+    $('#homeNote').textContent = '찍은 영상은 그 휴대폰 브라우저에만 저장돼요.';
+  } else {
+    showSaved();
+    const m = new URLSearchParams(location.search).get('mode');
+    if (m === 'quick' || m === 'detail') {
+      window.history.replaceState(null, "", location.pathname);
+      mode = m; $('#modeName').textContent = MODE_NAME[mode];
+      show('sHome'); startCam();
+      return;
+    }
+  }
+  show('sHome');
+})();
 </script>
 </body>
 </html>
