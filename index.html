@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>덤블링 코치</title>
-<meta name="claude:search" content="덤블링 코치: 동작마다 앞·옆·뒤 중 어디서 찍을지 그림으로 안내하고, 찍기 전에 카메라가 서는 자리와 방향을 알려 주고, 결과를 믿어도 되는지 신호등으로 보여 주며, 고칠 점 하나를 목표로 다시 찍게 하는 앱. 간단 비교(찍은 영상을 원하는 속도로 재생해 보고 지난 영상과 나란히 보기)와 AI 상세 분석 중 고를 수 있는, 상세 분석을 고를 수 있는, 백텀블링·앞공중·옆돌기·로조에프·핸드스프링 동작을 골라 찍으면 핵심 장면을 자동으로 찾아 무엇이 문제인지와 고치는 방법, 연습법을 알려 주는 자세 코치 앱. 장면마다 통과·고쳐요 표시, 고칠 관절에 빨간 동그라미와 초록 점선 목표 자세, 느린 재생으로 다시 보기, 다시 찍으면 지난번과 비교. 베이지와 테라코타 색의 모바일 앱. 동작 분석, 폼 교정, 체조 코칭.">
+<meta name="claude:search" content="덤블링 코치: 기술 이름 대신 앞으로·뒤로·옆으로·위로 움직이는 방향을 골라 찍는다. 동작마다 앞·옆·뒤 중 어디서 찍을지 그림으로 안내하고, 찍기 전에 카메라가 서는 자리와 방향을 알려 주고, 결과를 믿어도 되는지 신호등으로 보여 주며, 고칠 점 하나를 목표로 다시 찍게 하는 앱. 간단 비교(찍은 영상을 원하는 속도로 재생해 보고 지난 영상과 나란히 보기)와 AI 상세 분석 중 고를 수 있는, 상세 분석을 고를 수 있는, 백텀블링·앞공중·옆돌기·로조에프·핸드스프링 동작을 골라 찍으면 핵심 장면을 자동으로 찾아 무엇이 문제인지와 고치는 방법, 연습법을 알려 주는 자세 코치 앱. 장면마다 통과·고쳐요 표시, 고칠 관절에 빨간 동그라미와 초록 점선 목표 자세, 느린 재생으로 다시 보기, 다시 찍으면 지난번과 비교. 베이지와 테라코타 색의 모바일 앱. 동작 분석, 폼 교정, 체조 코칭.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
 <style>
 /* 찍기 → 자동 분석 → 고칠 점. 한 화면에 한 가지 일 */
@@ -131,7 +131,7 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
     <button class="home">← 처음 화면</button>
     <h1 id="pickTitle">바로 찍으려면<br>이 버튼을 눌러요</h1>
     <p class="sub" id="pickSub"></p>
-    <div id="pickMoves" style="margin-top:24px;display:flex;flex-direction:column;gap:8px"><p class="sub" style="margin:0;font-size:15px">찍을 동작</p><div class="moves" role="group" aria-label="찍을 동작"></div><button class="txt" style="align-self:flex-start;padding:4px 0" onclick="openGuide()">어디서 찍나요?</button></div>
+    <div id="pickMoves" style="margin-top:24px;display:flex;flex-direction:column;gap:8px"><p class="sub" style="margin:0;font-size:15px">어느 방향으로 움직이나요?</p><div class="moves" role="group" aria-label="찍을 동작"></div><button class="txt" style="align-self:flex-start;padding:4px 0" onclick="openGuide()">어디서 찍나요?</button></div>
     <div class="cta">
       <a class="btn" id="openLive" href="https://givercany.github.io/acro-coach/" target="_blank" rel="noopener">바로 찍기 화면 열기</a>
       <button class="btn" id="retryCam" hidden>카메라 다시 켜기</button>
@@ -540,6 +540,12 @@ a.btn{text-decoration:none}
 .saved span{font-size:14px;color:var(--muted)}
 </style>
 
+<style>
+.moves button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:56px;padding:6px 2px;line-height:1.2}
+.moves button b{font-size:16px}
+.moves button small{font-size:10.5px;font-weight:600;opacity:.8;letter-spacing:-.03em;word-break:keep-all}
+</style>
+
 <script>
 /* 모델 파일 세 개는 base64 텍스트로 함께 실려 있다. 라이브러리가 원래 이름으로 요청하면 풀어서 건넨다. */
 (() => {
@@ -623,7 +629,7 @@ function camAdvice(lm, lum) {
   const ratio = shW / (tor || 1);
   // 옆돌기는 몸이 화면을 가로질러 돌아야 해서 정면, 나머지는 옆모습이어야 잘 보인다
   if (mode === 'quick') return ['ok', '좋아요! 이대로 찍어요'];
-  if (moveId === 'cart') { if (ratio < 0.35) return ['warn', '카메라를 보고 서요']; }
+  if (dirId === 'side') { if (ratio < 0.35) return ['warn', '카메라를 보고 서요']; }
   else if (ratio > 0.6) return ['warn', '옆으로 서요'];
   return ['ok', '좋아요! 이대로 찍어요'];
 }
@@ -651,6 +657,10 @@ const GUIDE = {
   back: { tag: '옆에서', title: '백텀블링은 옆에서 찍어요', face: 'side', travel: false, land: false, tips: ['3~4걸음 떨어진 곳에 폰을 세워요', '폰은 세로로, 허리 높이에', '머리 위 공간까지 화면에 들어오게'], why: '옆에서 봐야 무릎을 얼마나 굽혔는지, 팔과 높이가 보여요.' },
   front: { tag: '옆에서', title: '앞공중은 옆에서 찍어요', face: 'side', travel: false, land: false, tips: ['3~4걸음 떨어진 곳에 폰을 세워요', '폰은 세로로, 허리 높이에', '머리 위 공간까지 화면에 들어오게'], why: '옆에서 봐야 위로 먼저 떴는지, 몸을 잘 말았는지 보여요.' },
   spring: { tag: '옆에서', title: '핸드스프링은 옆에서 찍어요', face: 'side', travel: true, land: true, tips: ['4~5걸음 떨어진 곳에 폰을 세워요', '폰은 가로로, 허리 높이에', '출발부터 착지까지 다 들어오게'], why: '옆에서 봐야 팔·어깨·몸이 일자인지 보여요.' },
+  fwd: { tag: '옆에서', title: '앞으로 도는 동작은 옆에서 찍어요', face: 'side', travel: true, land: true, tips: ['4~5걸음 떨어진 곳에 폰을 세워요', '폰은 가로로, 허리 높이에', '출발부터 착지까지 다 들어오게'], why: '옆에서 봐야 무릎·팔·높이, 손 짚을 때 몸이 일자인지 보여요.' },
+  bwd: { tag: '옆에서', title: '뒤로 도는 동작은 옆에서 찍어요', face: 'side', travel: true, land: true, tips: ['4~5걸음 떨어진 곳에 폰을 세워요', '폰은 가로로, 허리 높이에', '머리 위와 뒤쪽 공간까지 들어오게'], why: '옆에서 봐야 무릎을 얼마나 굽혔는지, 팔과 높이가 보여요.' },
+  up: { tag: '옆에서', title: '위로 뛰는 동작은 옆에서 찍어요', face: 'side', travel: false, land: false, tips: ['3~4걸음 떨어진 곳에 폰을 세워요', '폰은 세로로, 허리 높이에', '머리 위 공간까지 화면에 들어오게'], why: '옆에서 봐야 무릎 굽힘과 높이가 보여요.' },
+  side: { tag: '앞에서', title: '옆으로 도는 동작은 앞에서 찍어요', face: 'front', travel: true, land: true, tips: ['4~5걸음 떨어진 곳에 폰을 세워요', '폰은 가로로, 허리 높이에', '몸이 화면을 옆으로 가로질러 가게'], why: '앞에서 봐야 다리가 하늘로 넘어가는지, 팔이 쭉 펴졌는지 보여요.' },
   cart: { tag: '앞에서', title: '옆돌기·로조에프는 앞에서 찍어요', face: 'front', travel: true, land: true, tips: ['4~5걸음 떨어진 곳에 폰을 세워요', '폰은 가로로, 허리 높이에', '몸이 화면을 옆으로 가로질러 가게'], why: '앞에서 봐야 다리가 하늘로 넘어가는지, 팔이 쭉 펴졌는지 보여요.' },
 };
 function topView(g) {
@@ -701,7 +711,7 @@ function openGuide() {
     $('#gTips').innerHTML = ['비교할 영상은 매번 같은 방향에서', '같은 거리, 같은 높이에서', '몸 전체가 화면에 들어오게'].map((t, i) => `<li><b>${i + 1}</b>${t}</li>`).join('');
     $('#gWhy').textContent = '방향이 바뀌면 같은 동작도 다르게 보여서 비교가 어려워요.';
   } else {
-    const g = GUIDE[moveId];
+    const g = GUIDE[dirId];
     $('#gTag').textContent = g.tag; $('#gTitle').textContent = g.title;
     $('#gArt').innerHTML = topView(g) + screenView(g);
     $('#gTips').innerHTML = g.tips.map((t, i) => `<li><b>${i + 1}</b>${t}</li>`).join('');
@@ -710,7 +720,7 @@ function openGuide() {
   $('#guide').hidden = false;
 }
 function maybeGuide() {
-  const key = 'acro-guide-' + (mode === 'quick' ? 'quick' : moveId);
+  const key = 'acro-guide2-' + (mode === 'quick' ? 'quick' : dirId);
   let seen = false; try { seen = !!localStorage.getItem(key); localStorage.setItem(key, '1'); } catch {}
   if (!seen) openGuide();
 }
@@ -1053,7 +1063,22 @@ const MOVES = {
       why: '어깨가 열려야 손으로 바닥을 튕겨 내는 힘이 생겨요.', drill: '벽에 등 대고 팔을 귀 옆으로 쭉 올려 붙이기 10초 × 3번' }),
     C.bodyLine('inv'), C.landKnee('land'), C.landChest('land', 65, 45)] },
 };
-let moveId = 'back', mode = 'quick', tries = [], focus = null;
+MOVES.up = { name: '제자리 점프', short: '위로', kind: 'salto', scenes: { prep: '준비', take: '뛰기', peak: '가장 높이', land: '착지' },
+  checks: [MOVES.back.checks[0], MOVES.back.checks[1], MOVES.back.checks[2], MOVES.back.checks[3], MOVES.back.checks[5], MOVES.back.checks[6]] };
+// 기술 이름 대신 몸이 움직이는 방향으로 고른다. 앞·뒤는 손을 짚는지 영상에서 알아서 구분한다.
+const DIRS = {
+  fwd: { label: '앞으로', sub: '앞공중 · 앞 핸드스프링', air: 'front', hand: 'spring' },
+  bwd: { label: '뒤로', sub: '백텀블링 · 백핸드스프링', air: 'back', hand: 'spring' },
+  side: { label: '옆으로', sub: '옆돌기 · 로조에프', fixed: 'cart' },
+  up: { label: '위로', sub: '제자리 점프', fixed: 'up' },
+};
+let dirId = 'bwd';
+try { if (DIRS[localStorage.getItem('acro-dir')]) dirId = localStorage.getItem('acro-dir'); } catch {}
+let moveId = DIRS[dirId].fixed || DIRS[dirId].air, mode = 'quick', tries = [], focus = null;
+function dispName() {
+  if (moveId === 'spring') return dirId === 'fwd' ? '앞 핸드스프링' : '백핸드스프링';
+  return MOVES[moveId].name;
+}
 const MODE_NAME = { quick: '간단 비교', detail: '상세 분석' };
 document.querySelectorAll('.mode').forEach(b => b.onclick = () => { focus = null; mode = b.dataset.mode; fromEye = false; $('#resBack').textContent = '← 처음 화면'; $('#modeName').textContent = MODE_NAME[mode]; startCam(); });
 document.querySelectorAll('.home').forEach(b => b.onclick = () => { stopCam(); stopPlay(); eStop(); show('sHome'); });
@@ -1062,7 +1087,6 @@ $('#qNext').onclick = () => again();
 $('#resBack').onclick = () => { stopPlay(); if (fromEye) { fromEye = false; $('#resBack').textContent = '← 처음 화면'; show('sEye'); } else show('sHome'); };
 $('#qDetail').onclick = () => { $('#pbox').prepend(v); show('sRes'); };
 let moveId0 = null;
-try { if (MOVES[localStorage.getItem('acro-move')]) moveId = localStorage.getItem('acro-move'); } catch {}
 const MV = () => MOVES[moveId];
 function sceneKeys() { return Object.keys(MV().scenes); }
 function evaluate() {
@@ -1078,24 +1102,24 @@ function evaluate() {
 }
 function drawMoves() {
   document.querySelectorAll('.moves').forEach(box => {
-    box.innerHTML = Object.entries(MOVES).map(([id, m]) => `<button data-id="${id}" aria-pressed="${id === moveId}">${m.short}</button>`).join('');
+    box.innerHTML = Object.entries(DIRS).map(([id, d]) => `<button data-id="${id}" aria-pressed="${id === dirId}"><b>${d.label}</b><small>${d.sub}</small></button>`).join('');
   });
 }
-function setMove(id) {
-  if (tries.length && tries[0].move !== id && !$('#sRes').classList.contains('on') && !$('#sQuick').classList.contains('on')) tries = [];
-  const changed = moveId !== id;
-  moveId = id; try { localStorage.setItem('acro-move', id); } catch {}
+function setDir(id) {
+  const changed = dirId !== id;
+  dirId = id; moveId = DIRS[id].fixed || DIRS[id].air;
+  try { localStorage.setItem('acro-dir', id); } catch {}
   if (changed && $('#sCam').classList.contains('on')) setTimeout(maybeGuide, 0);
   drawMoves();
-  $('#camHint').textContent = MV().kind === 'invert' ? '옆에서 찍고, 일어서면 다시 눌러요' : '옆에서 찍고, 착지까지 끝나면 다시 눌러요';
+  $('#camHint').textContent = id === 'side' ? '앞에서 찍고, 일어서면 다시 눌러요' : '옆에서 찍고, 착지까지 끝나면 다시 눌러요';
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('.moves button'); if (!b) return;
   const inResult = !!b.closest('#moveSwitch');
-  setMove(b.dataset.id);
+  setDir(b.dataset.id);
   if (inResult) { $('#moveSwitch').hidden = true; reanalyse(); }
 });
-setMove(moveId);
+setDir(dirId);
 
 /* ---------- 흐름 ---------- */
 let history = [], R = null;
@@ -1139,11 +1163,27 @@ async function start(file) {
   v.currentTime = D.m[sceneKeys()[0]]; $('#scrub').max = dur;
   if (mode === 'quick') show('sQuick'); else { $('#pbox').prepend(v); show('sRes'); }
 }
+function handsDown(inv) {
+  // 몸이 가장 거꾸로 선 순간에 손목이 바닥 높이에 있으면 손을 짚은 동작이다
+  const f = frameAt(inv.inv); if (!f.lm) return false;
+  const feet = D.frames.map(x => x.footY).filter(x => x != null).sort((a, b) => a - b);
+  if (feet.length < 4) return false;
+  const ground = feet[Math.floor(feet.length * 0.8)];
+  const wr = [15, 16].map(i => f.lm[i]).filter(p => p.v >= 0.4).map(p => p.y * H);
+  return wr.length > 0 && Math.max(...wr) >= ground - 0.35 * inv.torso;
+}
+function pickVariant() {
+  const d = DIRS[dirId];
+  if (d.fixed) return d.fixed;
+  const inv = findInvert(D.frames);
+  return inv && handsDown(inv) ? d.hand : d.air;
+}
 async function judgeAll(first) {
+  moveId = pickVariant();
   D.m = MV().kind === 'invert' ? findInvert(D.frames) : findSalto(D.frames);
   if (!D.m) {
     fail(MV().kind === 'invert' ? '거꾸로 서는 장면을 찾지 못했어요' : '점프 장면을 찾지 못했어요',
-      `${MV().name}을(를) 고른 게 맞는지 보고, 시작부터 끝까지 다 나오게 찍어 주세요.`);
+      `‘${DIRS[dirId].label}’ 동작을 고른 게 맞는지 보고, 시작부터 끝까지 다 나오게 찍어 주세요.`);
     return false;
   }
   D.snaps = {};
@@ -1255,7 +1295,7 @@ function paintSnap(target, snap, joints, goal) {
 
 /* ---------- 결과 화면 ---------- */
 function buildResult(first) {
-  $('#moveTag').textContent = `${MV().name} 기준 · 바꾸기`;
+  $('#moveTag').textContent = `${DIRS[dirId].label} · ${dispName()}(으)로 봤어요 · 바꾸기`;
   const ng = R.filter(r => r.state === 'ng').sort((a, b) => b.sev - a.sev);
   const ok = R.filter(r => r.state === 'ok'), checked = ok.length + ng.length;
   const top = ng;
@@ -1337,7 +1377,7 @@ function buildResult(first) {
 }
 function markOf(r) { return !r || r.state === 'na' ? '<span class="mk na">–</span>' : r.state === 'ok' ? '<span class="mk ok">✓</span>' : `<span class="mk s${r.sev}">!</span>`; }
 function buildChecklist() {
-  $('#checklist').innerHTML = `<table><thead><tr><th colspan="2">전체 점검표 · ${MV().name}</th></tr></thead><tbody>` +
+  $('#checklist').innerHTML = `<table><thead><tr><th colspan="2">전체 점검표 · ${dispName()}</th></tr></thead><tbody>` +
     R.map(r => `<tr><td><b>${r.c.label}</b><br><small style="color:var(--muted)">${MV().scenes[r.c.m]} · ${r.state === 'ok' ? r.c.good : r.state === 'ng' ? r.msg.prob : '잘 안 보여서 못 봤어요'}</small></td><td style="width:40px">${markOf(r)}</td></tr>`).join('') +
     '</tbody></table>';
 }
@@ -1345,7 +1385,7 @@ function buildQuick() {
   if (!tries.length) { $('#tries').innerHTML = ''; $('#qTbl').innerHTML = ''; $('#qOne').innerHTML = ''; $('#qFlow').innerHTML = ''; $('#qTitle').textContent = '기록을 지웠어요'; $('#qNext').textContent = '1번째 찍기'; return; }
   const cur = tries.length - 1, t = tries[cur], prev = tries[cur - 1];
   $('#qTitle').textContent = `${cur + 1}번째 · ${t.checked}개 중 ${t.ok}개 통과`;
-  let ch = `<span class="chip">${MV().name}</span>`;
+  let ch = `<span class="chip">${dispName()}</span>`;
   if (prev) { const d = t.ok - prev.ok; ch += d > 0 ? `<span class="chip up">${cur}번째보다 ${d}개 더 잘했어요</span>` : d < 0 ? `<span class="chip down">${cur}번째보다 ${-d}개 줄었어요</span>` : `<span class="chip">${cur}번째와 같아요</span>`; }
   $('#qChips').innerHTML = ch;
   // 네 장면
@@ -1596,7 +1636,7 @@ function makeShareImage() {
       return ls.length * size * gap;
     };
     if (draw) { ctx.fillStyle = col.bg; ctx.fillRect(0, 0, Wd, cv.height); }
-    y += text(`덤블링 코치 · ${MV().name} · ${new Date().toLocaleDateString('ko-KR')}`, 30, 600, col.muted, P, Wd - P * 2);
+    y += text(`덤블링 코치 · ${dispName()} · ${new Date().toLocaleDateString('ko-KR')}`, 30, 600, col.muted, P, Wd - P * 2);
     y += 10;
     y += text(ng.length ? `고칠 점 ${ng.length}개 · ${checked}개 중 ${ok.length}개 통과` : `모두 통과! ${checked}개 중 ${ok.length}개`, 60, 800, col.ink, P, Wd - P * 2, 1.3);
     if (ng.length > 3) y += text('가장 중요한 3개만 담았어요', 30, 600, col.muted, P, Wd - P * 2);
