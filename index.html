@@ -1021,7 +1021,7 @@ function findInvert(frames) {
   return { start: start.t, inv: inv.t, land: land.t, torso: med(ok.map(f => f.torso)), weak: false, noLand };
 }
 let D = null;   // 분석 결과
-const near = t => D.frames.filter(f => f.ok && Math.abs(f.t - t) <= 1.01 / FPS);
+const near = t => D.frames.filter(f => f.ok && Math.abs(f.t - t) <= 2.01 / FPS);
 const val = (t, key) => med(near(t).map(f => f[key]));
 const frameAt = t => D.frames[clamp(Math.round(t * FPS), 0, D.frames.length - 1)];
 
@@ -1175,7 +1175,9 @@ function evaluate() {
     // 인식 오차(관절 각도 몇 도)보다 작은 차이로 기준을 넘은 '조금' 판정은 말하지 않는다
     const m = isHeight(c) ? 0.06 : 6;
     if (j[1] === 1 && (!judgeWith(c, x + m) || !judgeWith(c, x - m))) { res.push({ c, state: 'ok', amb: true, x }); continue; }
-    res.push({ c, state: 'ng', dir: j[0], sev: j[1], msg: c[j[0]], x });
+    let sev = j[1];
+    if (sev === 2) { const a = judgeWith(c, x + m), b = judgeWith(c, x - m); if ((a && a[1] === 1) || (b && b[1] === 1)) sev = 1; }
+    res.push({ c, state: 'ng', dir: j[0], sev, msg: c[j[0]], x });
   }
   return res;
 }
@@ -1210,6 +1212,15 @@ setDir(dirId);
 
 /* ---------- 흐름 ---------- */
 let history = [], R = null;
+const FRAME_CACHE = new Map();
+function frameReady() {
+  // 이동한 장면이 화면에 실제로 그려질 때까지 기다린다
+  return new Promise(ok => {
+    let done = false; const fin = () => { if (!done) { done = true; ok(); } };
+    if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(fin);
+    setTimeout(fin, 80);
+  });
+}
 async function start(file) {
   if (!fromEye) dbSave(file);
   stopCam(); stopPlay(); $('#holder').appendChild(v); live.clear();
@@ -1222,11 +1233,21 @@ async function start(file) {
   $('#scanCv').style.setProperty('--ar', W / H || 0.56); $('#pbox').style.setProperty('--ar', W / H || 0.56);
   try {
     const p = await getPose(); if (p.reset) p.reset();
+    const ckey = `${file.size}|${dur.toFixed(3)}|${W}x${H}|${precise ? 2 : 1}`;
+    if (FRAME_CACHE.has(ckey)) {
+      D = { frames: FRAME_CACHE.get(ckey).map(f => makeFrame(f.t, f.lm)), m: null };
+      if (!D.frames.some(f => f.ok)) return fail('몸을 잘 찾지 못했어요', '이렇게 다시 찍어 주세요.');
+      $('#scanTxt').textContent = '거의 다 됐어요';
+      if (!(await judgeAll(true))) return;
+      v.currentTime = D.m[sceneKeys()[0]]; $('#scrub').max = dur;
+      $('#pbox').prepend(v); show('sRes');
+      return;
+    }
     const n = Math.max(1, Math.floor(Math.min(dur, MAX_SEC) * FPS)), frames = [];
     const cv = $('#scanCv');
     for (let i = 0; i <= n; i++) {
       const t = Math.min(i / FPS + 0.001, dur);
-      await seekTo(t);
+      await seekTo(t); await frameReady();
       const lm = await senseRaw(); frames.push(makeFrame(t, lm));
       paintFrame(cv, lm, 480);
       const nS = sceneKeys().length, k = Math.min(nS - 1, Math.floor((i / n) * nS));
@@ -1238,11 +1259,12 @@ async function start(file) {
     const redo = frames.map((f, i) => i).filter(i => quality(frames[i].lm) < 0.55 && okT.some(t => t < frames[i].t && frames[i].t - t <= 1) && okT.some(t => t > frames[i].t && t - frames[i].t <= 1));
     if (redo.length) $('#scanTxt').textContent = '공중 장면을 한 번 더 살펴보고 있어요';
     for (const i of redo) {
-      await seekTo(frames[i].t);
+      await seekTo(frames[i].t); await frameReady();
       const lm = await sense(true);
       if (quality(lm) > quality(frames[i].lm)) { frames[i] = makeFrame(frames[i].t, lm); paintFrame(cv, lm, 480); }
     }
     despike(frames);
+    FRAME_CACHE.set(ckey, frames.map(f => ({ t: f.t, lm: f.lm })));
     D = { frames, m: null };
   } catch (e) { console.error(e); return fail('자세 인식을 준비하지 못했어요', '인터넷 연결을 확인하고 다시 해 주세요.'); }
   if (!D.frames.some(f => f.ok)) return fail('몸을 잘 찾지 못했어요', '이렇게 다시 찍어 주세요.');
