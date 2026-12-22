@@ -182,7 +182,7 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
       <li><b>2</b>밝은 곳에서, 한 사람만 나오게</li>
       <li><b>3</b>준비 자세부터 착지까지 끊지 않고</li>
     </ol>
-    <div class="cta"><button class="btn" id="failBtn">다시 찍기</button><button class="btn two" id="failHow">찍는 법 그림으로 보기</button></div>
+    <div class="cta"><button class="btn" id="failBtn">다시 찍기</button><button class="btn two" id="failHow">찍는 법 그림으로 보기</button><button class="btn two" id="failForce" hidden>그래도 이 영상 분석하기</button></div>
   </div>
 </section>
 
@@ -647,6 +647,17 @@ a.btn{text-decoration:none}
 .a2hs b{display:block;font-size:17px}
 .a2hs span{display:block;font-size:14px;color:var(--muted);margin-top:2px}
 .a2hs button{flex:none;border:0;background:none;font-size:22px;color:var(--muted);cursor:pointer;padding:0 4px;line-height:1}
+</style>
+
+<style>
+.ba{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:16px}
+.ba>b{display:block;font-size:18px;margin-bottom:10px}
+.bap{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bap figure{margin:0;text-align:center}
+.bap canvas{width:100%;aspect-ratio:3/4;border-radius:14px;background:#16110d;border:3px solid transparent;display:block}
+.bap figure.ok canvas{border-color:var(--good)}
+.bap figure.ng canvas{border-color:var(--accent)}
+.bap figcaption{font-size:15px;font-weight:700;margin-top:6px;color:var(--muted)}
 </style>
 
 <script>
@@ -1328,7 +1339,28 @@ function frameReady() {
     setTimeout(fin, 80);
   });
 }
+async function peakTime(el, total) {
+  // 화면 변화가 가장 큰 때(동작하는 순간)를 찾는다. AI 없이 작은 흑백 화면끼리만 비교한다.
+  const cv = document.createElement('canvas'); cv.width = 24; cv.height = 32;
+  const ctx = cv.getContext('2d', { willReadFrequently: true });
+  const step = Math.max(0.25, total / 120), E = []; let prev = null;
+  for (let t = 0; t < total; t += step) {
+    if (scanStop) return 0;
+    await new Promise(r => { const tm = setTimeout(r, 800); el.onseeked = () => { clearTimeout(tm); r(); }; el.currentTime = t; });
+    ctx.drawImage(el, 0, 0, 24, 32);
+    const d = ctx.getImageData(0, 0, 24, 32).data, g = new Float32Array(768);
+    for (let i = 0; i < 768; i++) g[i] = d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11;
+    let e = 0; if (prev) for (let i = 0; i < 768; i++) e += Math.abs(g[i] - prev[i]);
+    E.push({ t, e }); prev = g;
+  }
+  el.onseeked = null;
+  let best = 0, bt = 0;
+  E.forEach((x, i) => { const e = (E[i - 1]?.e || 0) + x.e * 2 + (E[i + 1]?.e || 0); if (e > best) { best = e; bt = x.t; } });
+  return bt;
+}
+let skipView = false;
 async function start(file) {
+  skipView = false;
   if (!fromEye) dbSave(file);
   stopCam(); stopPlay(); $('#holder').appendChild(v); live.clear();
   while (busy || camBusy) await new Promise(r => setTimeout(r, 30));
@@ -1351,12 +1383,19 @@ async function start(file) {
       return;
     }
     const n = Math.max(1, Math.floor(Math.min(dur, MAX_SEC) * FPS)), frames = [];
-    const cv = $('#scanCv'), t0 = performance.now();
     scanStop = false; $('#scanLeft').textContent = '곧 끝나요';
+    let off = 0;
+    if (dur > MAX_SEC + 1) {
+      $('#scanTxt').textContent = '긴 영상에서 동작 부분을 찾고 있어요';
+      const pk = await peakTime(v, dur); if (scanStop) return;
+      off = Math.max(0, Math.min(pk - MAX_SEC / 2, dur - MAX_SEC));
+      $('#scanTxt').textContent = '동작을 살펴보고 있어요';
+    }
+    const cv = $('#scanCv'), t0 = performance.now();
     for (let i = 0; i <= n; i++) {
       if (scanStop) return;
       if (i >= 4) { const left = Math.ceil((performance.now() - t0) / i * (n - i) / 1000) + 2; $('#scanLeft').textContent = `약 ${left}초 남았어요`; }
-      const t = Math.min(i / FPS + 0.001, dur);
+      const t = Math.min(off + i / FPS + 0.001, dur);
       await seekTo(t); await frameReady();
       const lm = await senseRaw(); frames.push(makeFrame(t, lm));
       paintFrame(cv, lm, 480);
@@ -1416,8 +1455,8 @@ async function judgeAll(first) {
       `‘${DIRS[dirId].label}’ 동작을 고른 게 맞는지 보고, 시작부터 끝까지 다 나오게 찍어 주세요.`);
     return false;
   }
-  const bad = viewProblem();
-  if (bad) { fail(bad[0], bad[1]); return false; }
+  const bad = skipView ? null : viewProblem();
+  if (bad) { fail(bad[0], bad[1], true); return false; }
   D.snaps = {};
   for (const m of sceneKeys()) D.snaps[m] = await makeSnap(D.m[m]);
   R = evaluate(); buildResult(first);
@@ -1432,7 +1471,11 @@ async function reanalyse() {
   if (await judgeAll(false)) { $('#pbox').prepend(v); v.currentTime = D.m[sceneKeys()[0]]; show('sRes'); }
 }
 $('#moveTag').onclick = () => { $('#moveSwitch').hidden = !$('#moveSwitch').hidden; };
-function fail(title, sub) { $('#failTitle').textContent = title; $('#failSub').textContent = sub; show('sFail'); }
+function fail(title, sub, canForce) { $('#failTitle').textContent = title; $('#failSub').textContent = sub; $('#failForce').hidden = !canForce; show('sFail'); }
+$('#failForce').onclick = async () => {
+  skipView = true; show('sScan'); $('#scanTxt').textContent = '거의 다 됐어요';
+  if (await judgeAll(true)) { v.currentTime = D.m[sceneKeys()[0]]; $('#scrub').max = dur; $('#pbox').prepend(v); show('sRes'); }
+};
 
 /* ---------- 그리기 ---------- */
 const BONES = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28], [27, 31], [28, 32]];
@@ -1554,11 +1597,21 @@ function buildResult(first) {
   if (first) { history.push({ ok: ok.length }); logAttempt(ok.length, checked, ng[0] ? ng[0].msg.fix : null); } else if (history.length) history[history.length - 1] = { ok: ok.length };
   // 지난번 목표를 고쳤는지 먼저 보여 준다
   const fc = $('#focusCard'); fc.innerHTML = '';
+  const prevTry = first ? tries.at(-1) : tries.at(-2);
+  const sameMove = prevTry && prevTry.move === moveId;
+  const baC = focus && focus.move === moveId ? MV().checks[focus.idx] : sameMove ? (prevTry.R.find(r => r.state === 'ng') || {}).c : null;
   if (focus && focus.move === moveId) {
     const r = R[focus.idx];
     const st = !r || r.state === 'na' ? 'na' : r.state === 'ok' ? 'ok' : 'ng';
     fc.innerHTML = `<div class="focus ${st}"><span class="big">${st === 'ok' ? '✓' : st === 'ng' ? '!' : '?'}</span><div><small>지난번 목표 · ${focus.fix}</small><b>${st === 'ok' ? '해냈어요! 잘 고쳤어요' : st === 'ng' ? '아직이에요. 한 번 더!' : '이번엔 잘 안 보였어요'}</b>${st === 'ng' ? `<span>${r.msg.cue ? '느낌: ' + r.msg.cue : ''}</span>` : ''}</div></div>`;
     if (first && st === 'ok') { focus = null; keepFocus(); }
+  }
+  if (sameMove && baC && prevTry.snaps[baC.m] && D.snaps[baC.m]) {
+    const cur = R.find(r => r.c === baC), st = !cur || cur.state === 'na' ? 'na' : cur.state;
+    const d = document.createElement('div'); d.className = 'ba';
+    d.innerHTML = `<b>${baC.label} · ${st === 'ok' ? '좋아졌어요!' : st === 'ng' ? '아직 비슷해요' : '이번엔 잘 안 보였어요'}</b><div class="bap"><figure><canvas></canvas><figcaption>지난번</figcaption></figure><figure class="${st}"><canvas></canvas><figcaption>이번</figcaption></figure></div>`;
+    fc.appendChild(d);
+    const cs = d.querySelectorAll('canvas'); paintSnap(cs[0], prevTry.snaps[baC.m], baC.joints); paintSnap(cs[1], D.snaps[baC.m], baC.joints);
   }
   const nextGoal = ng.find(r => !r.cause) || ng[0];
   $('#again').textContent = nextGoal ? '1번만 고쳐서 다시 찍기' : '다시 찍기';
