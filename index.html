@@ -63,6 +63,7 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
         <ul><li>동작을 고르고 <strong>정해진 방향</strong>에서 찍기</li><li>AI가 <strong>7가지</strong> 점검 (10~20초)</li><li><strong>왜·어떻게</strong> 고칠지 알려 줘요</li><li>고칠 점 <strong>하나씩</strong> 목표로</li></ul>
       </button>
     </div>
+    <div class="mylog" id="myLog" hidden></div>
     <button class="saved" id="savedBtn" hidden></button>
     <p class="sub" id="homeNote" style="margin-top:22px;font-size:14px">처음 배우는 아이 기준으로, 크게 틀린 것만 짚어요.</p>
   </div>
@@ -152,13 +153,16 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
   <div class="wrap">
     <canvas id="scanCv"></canvas>
     <h1 id="scanTxt">동작을 살펴보고 있어요</h1>
+    <p class="sub" id="scanLeft" style="margin:0">곧 끝나요</p>
     <div class="track" id="track"></div>
+    <button class="txt" id="scanCancel">그만하고 다시 찍기</button>
   </div>
 </section>
 
 <!-- 2-1. 못 찾았을 때 -->
 <section class="scr" id="sFail">
   <div class="wrap">
+    <button class="home">← 처음 화면</button>
     <h1 id="failTitle">몸을 잘 찾지 못했어요</h1>
     <p class="sub" id="failSub">이렇게 다시 찍어 주세요.</p>
     <ol class="steps0">
@@ -166,7 +170,7 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
       <li><b>2</b>밝은 곳에서, 한 사람만 나오게</li>
       <li><b>3</b>준비 자세부터 착지까지 끊지 않고</li>
     </ol>
-    <div class="cta"><button class="btn" id="failBtn">다시 찍기</button></div>
+    <div class="cta"><button class="btn" id="failBtn">다시 찍기</button><button class="btn two" id="failHow">찍는 법 그림으로 보기</button></div>
   </div>
 </section>
 
@@ -365,9 +369,10 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
       <div id="focusCard"></div>
       <h1 id="rTitle">고칠 점이 2개 있어요</h1>
       <div class="chips" id="rChips"></div>
-      <button class="btn two" id="saveImg" style="min-height:48px;font-size:16px;margin-top:6px">피드백을 사진으로 저장·공유</button>
       <div class="moves" id="moveSwitch" role="group" aria-label="동작 바꾸기" hidden></div>
     </div>
+    <button class="btn two" id="saveImg" style="min-height:52px;font-size:16px">피드백을 사진으로 저장·공유</button>
+    <h2 class="sech" id="flowH">장면별로 보기</h2>
     <div class="flow" id="flow"></div>
     <p class="praise" id="praise" hidden></p>
     <div class="issues" id="issues"></div>
@@ -424,6 +429,17 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
 .dirs b{display:block;font-size:16px}
 .dirs svg{background:none;margin-bottom:4px}
 </style>
+<div class="sheet" id="safe" hidden><div class="in" role="dialog" aria-modal="true" aria-labelledby="sTitle">
+  <span class="dirtag">처음 한 번만</span>
+  <h2 id="sTitle">찍기 전에 안전 약속</h2>
+  <ul class="tips2">
+    <li><b>1</b>매트 위에서만 해요</li>
+    <li><b>2</b>처음 하는 기술은 어른이나 코치가 옆에 있을 때</li>
+    <li><b>3</b>아프거나 무서우면 바로 멈춰요</li>
+  </ul>
+  <p class="why3">앱은 자세를 알려 줄 뿐, 넘어지는 걸 막아 주지는 못해요.</p>
+  <button class="btn" id="safeOk">약속할게요</button>
+</div></div>
 <div class="sheet" id="guide" hidden><div class="in" role="dialog" aria-modal="true" aria-labelledby="gTitle">
   <span class="dirtag" id="gTag">옆에서</span>
   <h2 id="gTitle">백텀블링은 옆에서 찍어요</h2>
@@ -576,6 +592,44 @@ a.btn{text-decoration:none}
 .cstat td:last-child{text-align:right;color:var(--muted)}
 </style>
 
+<style>
+/* 결과 화면 순서: 판정 → 1번 고칠 점 → 나머지(접힘) → 장면별 사진 → 느린 재생 → 점검표 → 저장·코치 */
+#sRes .wrap > .home{order:0}
+#sRes .wrap > .verdict{order:1}
+#sRes .wrap > .issues{order:2}
+#sRes .wrap > #flowH{order:3;margin:32px 0 0}
+#sRes .wrap > .flow{order:4;margin-top:12px}
+#sRes .wrap > .praise{order:5}
+#sRes .wrap > .player{order:6}
+#sRes .wrap > #checklist{order:7;margin-top:24px}
+#sRes .wrap > #saveImg{order:8;margin-top:16px}
+#sRes .wrap > .coachbtn{order:9}
+#sRes .wrap > .note{order:10}
+#sRes .wrap > .cta{order:99}
+.issues{margin-top:20px}
+.issues > h2{display:none}
+.issue.fold{cursor:pointer;padding:18px 20px;gap:6px}
+.issue.fold > :not(.ih):not(h3){display:none}
+.issue.fold h3{font-size:18px}
+.issue.fold::after{content:"눌러서 자세히 보기 ›";font-size:14px;color:var(--muted);font-weight:600}
+.trust.hi{padding:8px 14px;font-size:14px;align-self:flex-start}
+.trust.hi .dots i{width:8px;height:8px}
+#saveImg{width:100%}
+</style>
+
+<style>
+.mylog{margin-top:12px;background:var(--surface);border-radius:20px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.mylog .lh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.mylog .lh b{font-size:18px}
+.mylog .lh span{font-size:14px;color:var(--good);font-weight:700}
+.mylog .bars{display:flex;align-items:flex-end;gap:6px;height:56px}
+.mylog .bars i{flex:0 1 32px;height:max(6px,var(--h));background:color-mix(in srgb,var(--accent) 40%,var(--bg));border-radius:6px 6px 3px 3px}
+.mylog .bars i.best{background:var(--accent)}
+.mylog .lgoal{margin:0;font-size:15px;color:var(--muted)}
+.mylog .lgoal b{color:var(--ink)}
+.sech{font-size:20px}
+</style>
+
 <script>
 /* 모델 파일 세 개는 base64 텍스트로 함께 실려 있다. 라이브러리가 원래 이름으로 요청하면 풀어서 건넨다. */
 (() => {
@@ -609,7 +663,7 @@ const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const avg = (...v) => { v = v.filter(x => x != null); return v.length ? v.reduce((a, b) => a + b) / v.length : null; };
 const med = v => { v = v.filter(x => x != null).sort((a, b) => a - b); return v.length ? v[v.length >> 1] : null; };
 const FPS = 15, MAX_SEC = 10, STEP = 1 / 30;
-function show(id) { document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id)); scrollTo(0, 0); }
+function show(id) { document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id)); scrollTo(0, 0); if (id === 'sHome' && typeof drawLog === 'function') drawLog(); }
 
 /* ---------- 영상 ---------- */
 const v = document.createElement('video');
@@ -750,6 +804,8 @@ function openGuide() {
   $('#guide').hidden = false;
 }
 function maybeGuide() {
+  let safe = true; try { safe = !!localStorage.getItem('acro-safe'); } catch {}
+  if (!safe) { $('#safe').hidden = false; return; }
   const key = 'acro-guide2-' + (mode === 'quick' ? 'quick' : dirId);
   let seen = false; try { seen = !!localStorage.getItem(key); localStorage.setItem(key, '1'); } catch {}
   if (!seen) openGuide();
@@ -1136,13 +1192,15 @@ const DIRS = {
 let dirId = 'bwd';
 try { if (DIRS[localStorage.getItem('acro-dir')]) dirId = localStorage.getItem('acro-dir'); } catch {}
 let moveId = DIRS[dirId].fixed || DIRS[dirId].air, mode = 'quick', tries = [], focus = null;
+try { focus = JSON.parse(localStorage.getItem('acro-focus') || 'null'); } catch {}
+const keepFocus = () => { try { localStorage.setItem('acro-focus', JSON.stringify(focus)); } catch {} };
 function dispName() {
   if (moveId === 'spring') return dirId === 'fwd' ? '앞 핸드스프링' : '백핸드스프링';
   return MOVES[moveId].name;
 }
 const MODE_NAME = { quick: '간단 비교', detail: '상세 분석' };
 document.querySelectorAll('.mode').forEach(b => b.onclick = () => { focus = null; mode = b.dataset.mode; fromEye = false; $('#resBack').textContent = '← 처음 화면'; $('#modeName').textContent = MODE_NAME[mode]; startCam(); });
-document.querySelectorAll('.home').forEach(b => b.onclick = () => { stopCam(); stopPlay(); eStop(); show('sHome'); });
+document.querySelectorAll('.home').forEach(b => b.onclick = () => { scanStop = true; stopCam(); stopPlay(); eStop(); drawLog(); show('sHome'); });
 $('#qReset').onclick = () => { tries = []; history = []; $('#qChips').innerHTML = ''; buildQuick(); };
 $('#qNext').onclick = () => again();
 $('#resBack').onclick = () => { stopPlay(); if (fromEye) { fromEye = false; $('#resBack').textContent = '← 처음 화면'; show('sEye'); } else show('sHome'); };
@@ -1213,6 +1271,7 @@ setDir(dirId);
 /* ---------- 흐름 ---------- */
 let history = [], R = null;
 const FRAME_CACHE = new Map();
+let scanStop = false;
 function frameReady() {
   // 이동한 장면이 화면에 실제로 그려질 때까지 기다린다
   return new Promise(ok => {
@@ -1244,8 +1303,11 @@ async function start(file) {
       return;
     }
     const n = Math.max(1, Math.floor(Math.min(dur, MAX_SEC) * FPS)), frames = [];
-    const cv = $('#scanCv');
+    const cv = $('#scanCv'), t0 = performance.now();
+    scanStop = false; $('#scanLeft').textContent = '곧 끝나요';
     for (let i = 0; i <= n; i++) {
+      if (scanStop) return;
+      if (i >= 4) { const left = Math.ceil((performance.now() - t0) / i * (n - i) / 1000) + 2; $('#scanLeft').textContent = `약 ${left}초 남았어요`; }
       const t = Math.min(i / FPS + 0.001, dur);
       await seekTo(t); await frameReady();
       const lm = await senseRaw(); frames.push(makeFrame(t, lm));
@@ -1429,19 +1491,19 @@ function buildResult(first) {
     chips += d > 0 ? `<span class="chip up">지난번보다 ${d}개 더 잘했어요</span>` : d < 0 ? `<span class="chip down">지난번보다 ${-d}개 줄었어요</span>` : '<span class="chip">지난번과 같아요</span>';
   }
   $('#rChips').innerHTML = chips;
-  if (first) history.push({ ok: ok.length }); else if (history.length) history[history.length - 1] = { ok: ok.length };
+  if (first) { history.push({ ok: ok.length }); logAttempt(ok.length, checked, ng[0] ? ng[0].msg.fix : null); } else if (history.length) history[history.length - 1] = { ok: ok.length };
   // 지난번 목표를 고쳤는지 먼저 보여 준다
   const fc = $('#focusCard'); fc.innerHTML = '';
   if (focus && focus.move === moveId) {
     const r = R[focus.idx];
     const st = !r || r.state === 'na' ? 'na' : r.state === 'ok' ? 'ok' : 'ng';
     fc.innerHTML = `<div class="focus ${st}"><span class="big">${st === 'ok' ? '✓' : st === 'ng' ? '!' : '?'}</span><div><small>지난번 목표 · ${focus.fix}</small><b>${st === 'ok' ? '해냈어요! 잘 고쳤어요' : st === 'ng' ? '아직이에요. 한 번 더!' : '이번엔 잘 안 보였어요'}</b>${st === 'ng' ? `<span>${r.msg.cue ? '느낌: ' + r.msg.cue : ''}</span>` : ''}</div></div>`;
-    if (first && st === 'ok') focus = null;
+    if (first && st === 'ok') { focus = null; keepFocus(); }
   }
   const nextGoal = ng.find(r => !r.cause) || ng[0];
   $('#again').textContent = nextGoal ? '1번만 고쳐서 다시 찍기' : '다시 찍기';
   $('#again').onclick = () => {
-    if (nextGoal) focus = { move: moveId, idx: MV().checks.indexOf(nextGoal.c), fix: nextGoal.msg.fix };
+    if (nextGoal) { focus = { move: moveId, idx: MV().checks.indexOf(nextGoal.c), fix: nextGoal.msg.fix }; keepFocus(); }
     again();
   };
 
@@ -1468,7 +1530,7 @@ function buildResult(first) {
       : '<div class="allgood"><h3>몸이 잘 보이지 않았어요</h3><p>옆에서, 몸 전체가 나오게 다시 찍어 주세요.</p></div>';
   } else {
     box.innerHTML = top.map((r, i) => `
-      <article class="issue">
+      <article class="issue${i > 0 ? ' fold' : ''}" data-n="${i}">
         <div class="ih"><span class="num">${i + 1}</span><span class="when">${MV().scenes[r.c.m]} 장면 · ${r.c.label}</span><span class="sev s${r.sev}">${r.sev === 2 ? '꼭 고쳐요' : '조금 고쳐요'}</span></div>
         <h3>${r.msg.fix}</h3>
         <div class="body">
@@ -1535,6 +1597,10 @@ $('#tries').addEventListener('click', e => {
   $('#qOne').innerHTML = one ? `<div class="one"><canvas></canvas><div><small>${+b.dataset.i + 1}번째에서 가장 고칠 점</small><h3>${one.msg.fix}</h3><p>${one.msg.prob}</p></div></div>` : `<div class="one good"><div><small style="color:var(--good)">${+b.dataset.i + 1}번째</small><h3>모두 통과했어요</h3></div></div>`;
   if (one) paintSnap($('#qOne canvas'), t.snaps[one.c.m], one.c.joints, one.msg.goal && { ...one.msg.goal, now: one.x });
   document.querySelectorAll('.try').forEach(x => x.classList.toggle('now', x === b));
+});
+$('#issues').addEventListener('click', e => {
+  const a = e.target.closest('.issue.fold'); if (!a || e.target.closest('button')) return;
+  a.classList.remove('fold');
 });
 $('#issues').addEventListener('click', e => { const b = e.target.closest('.slow'); if (b) slowAt(+b.dataset.t); });
 
@@ -1892,6 +1958,28 @@ function drawStats() {
   const rs = $('#cReset'); if (rs) rs.onclick = () => { OVR = {}; try { localStorage.removeItem('acro-ovr'); } catch {} R = evaluate(); buildResult(false); drawStats(); };
 }
 
+$('#scanCancel').onclick = () => { scanStop = true; again(); };
+$('#failHow').onclick = () => openGuide();
+$('#safeOk').onclick = () => { try { localStorage.setItem('acro-safe', '1'); } catch {} $('#safe').hidden = true; maybeGuide(); };
+/* 내 기록: 날짜별 통과 개수를 이 휴대폰에 남겨 늘고 있는지 보여 준다 */
+function loadLog() { try { return JSON.parse(localStorage.getItem('acro-log') || '[]'); } catch { return []; } }
+function logAttempt(ok, checked, goal) {
+  if (!checked) return;
+  const L = loadLog(); L.push({ t: Date.now(), dir: dirId, ok, n: checked, goal });
+  try { localStorage.setItem('acro-log', JSON.stringify(L.slice(-60))); } catch {}
+}
+function drawLog() {
+  const L = loadLog(), box = $('#myLog');
+  if (!L.length) { box.hidden = true; return; }
+  const dir = L.at(-1).dir, mine = L.filter(x => x.dir === dir).slice(-8);
+  const best = Math.max(...mine.map(x => x.ok / x.n));
+  const first = mine[0], last = mine.at(-1), up = Math.round((last.ok / last.n - first.ok / first.n) * 100);
+  box.hidden = false;
+  box.innerHTML = `<div class="lh"><b>내 기록 · ${DIRS[dir] ? DIRS[dir].label : ''}</b><span>${mine.length > 1 ? (up > 0 ? `처음보다 ${up}%p 좋아졌어요` : up < 0 ? '오늘은 조금 흔들렸어요' : '꾸준히 하고 있어요') : '첫 기록이에요'}</span></div>
+    <div class="bars">${mine.map(x => `<i style="--h:${Math.round(x.ok / x.n * 100)}%" class="${x.ok / x.n === best ? 'best' : ''}" title="${when(x.t)} · ${x.n}개 중 ${x.ok}개"></i>`).join('')}</div>
+    <p class="lgoal">최근 ${mine.length}번 · 막대가 높을수록 통과가 많아요</p>${focus && focus.fix ? `<p class="lgoal">다음 목표 · <b>${focus.fix}</b></p>` : ''}`;
+}
+
 (function boot() {
   const onLive = location.hostname.endsWith('github.io') || location.hostname === 'localhost';
   if (!onLive) {
@@ -1905,7 +1993,7 @@ function drawStats() {
     document.querySelector('#sHome .sub').textContent = '누르면 웹 화면이 열리고 바로 카메라가 켜져요.';
     $('#homeNote').textContent = '찍은 영상은 그 휴대폰 브라우저에만 저장돼요.';
   } else {
-    showSaved();
+    showSaved(); drawLog();
     const m = new URLSearchParams(location.search).get('mode');
     if (m === 'quick' || m === 'detail') {
       window.history.replaceState(null, "", location.pathname);
