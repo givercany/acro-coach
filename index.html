@@ -73,7 +73,7 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
     <div class="mylog" id="myLog" hidden></div>
     <button class="saved" id="savedBtn" hidden></button>
     <p class="trustline"><span>가입·로그인 없음</span><span>영상은 내 휴대폰에만 저장</span></p>
-    <button class="tell" id="tell">친구·학부모에게 이 앱 보내기</button>
+    <button class="btn two" id="tell">친구·학부모에게 이 앱 보내기</button>
     <p class="sub" id="homeNote" hidden></p>
   </div>
 </section>
@@ -122,7 +122,7 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
   <div class="coach" id="coach" role="status" aria-live="polite"><i></i><span id="coachTxt">틀 안으로 들어와요</span></div>
   <div class="goalchip" id="goalChip" hidden></div>
   <div class="count" id="count" hidden></div>
-  <button class="home dark" aria-label="처음 화면으로">← <span id="modeName">간단 비교</span></button>
+  <button class="home dark" aria-label="처음으로">처음으로<span id="modeName" hidden>간단 비교</span></button>
   <div class="camtop"><button class="howbtn" id="howBtn">어디서 찍나요?</button><div class="moves dark" role="group" aria-label="찍을 동작"></div><div class="prec" id="prec" role="group" aria-label="분석 방식" hidden><button data-p="0">빠르게 분석</button><button data-p="1">정밀하게 분석 (느림)</button></div><span id="rec" hidden>0.0초</span></div>
   <div class="cambot">
     <p id="camHint">옆에서 찍고, 착지까지 끝나면 다시 눌러요</p>
@@ -144,7 +144,7 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
 <!-- 1-1. 카메라를 못 쓸 때 -->
 <section class="scr" id="sPick">
   <div class="wrap">
-    <button class="home">← 처음 화면</button>
+    <button class="home">처음으로</button>
     <h1 id="pickTitle">바로 찍으려면<br>이 버튼을 눌러요</h1>
     <p class="sub" id="pickSub"></p>
     <div id="pickMoves" style="margin-top:24px;display:flex;flex-direction:column;gap:8px"><p class="sub" style="margin:0;font-size:15px">어느 방향으로 움직이나요?</p><div class="moves" role="group" aria-label="찍을 동작"></div><button class="txt" style="align-self:flex-start;padding:4px 0" onclick="openGuide()">어디서 찍나요?</button></div>
@@ -177,7 +177,7 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
 <!-- 2-1. 못 찾았을 때 -->
 <section class="scr" id="sFail">
   <div class="wrap">
-    <button class="home">← 처음 화면</button>
+    <button class="home">처음으로</button>
     <h1 id="failTitle">몸을 잘 찾지 못했어요</h1>
     <p class="sub" id="failSub">이렇게 다시 찍어 주세요.</p>
     <ol class="steps0">
@@ -345,12 +345,12 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
 <!-- 3-0. 간단 비교: 기다림 없이 눈으로 -->
 <section class="scr" id="sEye">
   <div class="wrap">
-    <div class="eyetop"><button class="home">← 처음</button><h1 id="eyeTitle">방금 찍은 영상</h1></div>
+    <div class="eyetop"><button class="home">처음으로</button><h1 id="eyeTitle">방금 찍은 영상</h1></div>
     <div class="stage" id="stage"></div>
     <div class="ebar"><button id="ePlay">재생</button></div>
-    <div class="espeed" id="eSpeeds" role="group" aria-label="재생 속도"><button data-v="0.1" aria-pressed="true">아주 느리게</button><button data-v="0.25" aria-pressed="false">천천히</button><button data-v="1" aria-pressed="false">보통</button></div>
+    <div class="espeed" id="eSpeeds" role="group" aria-label="재생 속도"><button data-v="0.1" aria-pressed="true">아주 느리게</button><button data-v="0.25" aria-pressed="false">느리게</button><button data-v="1" aria-pressed="false">보통</button></div>
     <div class="prevs" id="prevs"></div>
-    <button class="toai" id="eDetail">방금 것 상세 분석하기 →</button>
+    <button class="btn two" id="eDetail">이 영상 상세 분석하기</button>
     <div class="cta"><button class="btn" id="eNext">다시 찍기</button></div>
   </div>
 </section>
@@ -358,7 +358,7 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
 <!-- 3-1. 바로 비교 결과 -->
 <section class="scr" id="sQuick">
   <div class="wrap">
-    <button class="home">← 처음 화면</button>
+    <button class="home">처음으로</button>
     <div class="qhead">
       <h1 id="qTitle">2번째 · 7개 중 5개 통과</h1>
       <div class="chips" id="qChips"></div>
@@ -377,7 +377,7 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
 <!-- 3. 결과 -->
 <section class="scr" id="sRes">
   <div class="wrap">
-    <button class="home" id="resBack">← 처음 화면</button>
+    <button class="home" id="resBack">처음으로</button>
     <div class="verdict">
       <button class="movetag" id="moveTag">백텀블링 기준 · 바꾸기</button>
       <div class="trust" id="trust"></div>
@@ -392,25 +392,25 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
         <div class="vrow" id="lvlRow"><button data-l="kid">처음 배우는 아이</button><button data-l="pro">선수 (더 엄격)</button></div>
       </div>
     </div>
-    <button class="btn two" id="saveImg" style="min-height:52px;font-size:16px">선생님·부모님께 결과 보내기</button>
+    <button class="btn two" id="saveImg">선생님·부모님께 결과 보내기</button>
     <h2 class="sech" id="flowH">장면별로 보기</h2>
     <div class="flow" id="flow"></div>
     <p class="praise" id="praise" hidden></p>
     <div class="issues" id="issues"></div>
     <div class="tbl" id="checklist"></div>
-    <button class="coachbtn" id="coachBtn">코치 채점 모드 · 앱 판정을 내 기준에 맞추기</button>
+    <button class="coachbtn" id="coachBtn">선생님용 · 채점 기준 맞추기</button>
 
     <div class="player" id="player">
       <h2>느리게 다시 보기</h2>
       <div class="pbox" id="pbox"><canvas id="pcv"></canvas></div>
       <input type="range" id="scrub" min="0" max="1" step="0.0333" value="0" aria-label="장면 이동">
       <div class="prow">
-        <button id="fb" aria-label="한 장면 앞으로">◀</button>
+        <button id="fb" aria-label="이전 장면">이전</button>
         <button class="play" id="play">재생</button>
-        <button id="ff" aria-label="한 장면 뒤로">▶</button>
+        <button id="ff" aria-label="다음 장면">다음</button>
       </div>
       <div class="seg" id="speeds" role="group" aria-label="재생 속도">
-        <button data-v="0.25" aria-pressed="true">아주 느리게</button><button data-v="0.5">느리게</button><button data-v="1">보통</button>
+        <button data-v="0.25" aria-pressed="true">느리게</button><button data-v="0.5">조금 느리게</button><button data-v="1">보통</button>
       </div>
     </div>
     <p class="note">AI가 영상 속 몸의 위치를 짐작해서 보는 거라 틀릴 수 있어요. 처음 배우는 아이에게 맞춘 일반적인 기준이고, 선생님 말이 먼저예요. 선수 기준은 체조·트램펄린 채점 규정의 자세 기준을 참고했어요.<br>공중 동작은 매트 위에서, 어른이나 코치가 옆에 있을 때만 연습해요.</p>
@@ -712,6 +712,61 @@ a.btn{text-decoration:none}
 .vsw button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 </style>
 
+<style>
+/* ===== 버튼 규칙 =====
+   1 주요: 주황, 화면마다 하나 / 2 보조: 회색(카드 안에서는 흰색) / 3 고르기: 고른 것만 진하게 / 4 이동·옵션: 작은 알약, 높이 44 이상 */
+body{word-break:keep-all;overflow-wrap:break-word}
+:root{--i-back:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E");--i-next:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E");--i-down:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+--i-play:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 5l11 7-11 7z'/%3E%3C/svg%3E");--i-stop:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 5v14M16 5v14'/%3E%3C/svg%3E");--i-sound:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 10v4h4l5 4V6L8 10zM17 9a4 4 0 010 6'/%3E%3C/svg%3E");
+--i-send:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 15V4M8 8l4-4 4 4M5 13v6h14v-6'/%3E%3C/svg%3E");--i-cam:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h4l2-3h4l2 3h4v11H4z'/%3E%3Ccircle cx='12' cy='13' r='3'/%3E%3C/svg%3E")}
+button,.btn,.libbtn{-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .12s,background-color .12s}
+button:active:not(:disabled),.btn:active,.libbtn:active{transform:scale(.97)}
+button:focus-visible,a.btn:focus-visible,label:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.btn,.say,.slow,.repbtn,.trow button,.ebar button,.prow button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;padding:8px 14px;border:0;border-radius:16px;font-size:17px;font-weight:700;line-height:1.25;text-align:center;text-decoration:none;cursor:pointer}
+.btn{background:var(--accent);color:var(--accent-ink)}
+.btn.two,.ebar button{background:var(--surface);color:var(--ink)}
+.say,.slow,.repbtn,.trow button,.trow #tDone,.prow button,.prow .play,.trust button{background:#fff;color:var(--ink);border:0}
+.say,.slow,.repbtn,.trow button,.prow button{min-height:52px;font-size:16px;margin:0}
+.trow #tShoot{background:var(--accent);color:var(--accent-ink)}
+.issue .say{margin-top:4px}
+/* 고르기 */
+.espeed button,.seg button,.vsw button,.moves:not(.dark) button,.crow .pick button{min-height:48px;border:0;border-radius:14px;background:var(--surface);color:var(--ink);font-size:16px;font-weight:700}
+.player .seg{background:none;padding:0;gap:8px}
+.vsw button,.player .seg button{background:#fff}
+.moves:not(.dark) button{min-height:60px}
+.espeed button[aria-pressed="true"],.seg button[aria-pressed="true"],.player .seg button[aria-pressed="true"],.vsw button[aria-pressed="true"],.moves:not(.dark) button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.moves button small{font-size:12px;line-height:1.25;letter-spacing:-.04em}
+.moves.dark button,.prec button,.timer button{min-height:44px;border-radius:14px;font-size:15px;font-weight:700}
+/* 이동·옵션 */
+.home,.home.dark,.howbtn,.movetag,.txt,.coachbtn,.trust button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;width:auto;padding:0 16px;border:0;border-radius:999px;background:var(--surface);color:var(--ink);font-size:15px;font-weight:700;text-decoration:none;cursor:pointer}
+.home,.movetag{align-self:flex-start}
+.home{padding-left:10px}
+.home.dark,.howbtn{background:rgb(0 0 0/.45);color:#fff;border:1px solid rgb(255 255 255/.4)}
+.home.dark{padding:0 16px 0 10px;top:calc(12px + env(safe-area-inset-top,0px))}
+.camtop .howbtn{align-self:flex-end}
+.coachbtn{align-self:center;color:var(--muted);margin-top:12px}
+.eyetop{flex-direction:column;align-items:flex-start;gap:12px}
+.a2hs button{width:44px;height:44px;margin:-10px -12px -10px 0}
+#tell{margin-top:12px}
+.mylog .lh span.down{color:var(--muted)}
+/* 아이콘 */
+.home::before,.movetag::after,#play::before,#ePlay::before,.slow::before,.say::before,#saveImg::before,#tell::before,.repbtn::before,#shareBtn::before,#again::before,#eNext::before,#failBtn::before,#tShoot::before,#fb::before,#ff::after{content:"";flex:none;width:20px;height:20px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.home,#fb{--i:var(--i-back)} #ff{--i:var(--i-next)} .movetag{--i:var(--i-down)}
+#play,#ePlay,.slow{--i:var(--i-play)} #play.on,#ePlay.on,.say.on{--i:var(--i-stop)} .say{--i:var(--i-sound)}
+#saveImg,#tell,.repbtn,#shareBtn{--i:var(--i-send)} #again,#eNext,#failBtn,#tShoot{--i:var(--i-cam)}
+@media (max-height:700px){.moves.dark button small{display:none}.moves.dark button{min-height:44px}}
+/* 안내 틀은 위·아래 버튼 사이에만 놓여 어떤 휴대폰에서도 버튼을 덮지 않는다 */
+.frame{top:calc(224px + env(safe-area-inset-top,0px));transform:translateX(-50%);aspect-ratio:auto;height:min(100vw,525px,calc(100dvh - 430px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)))}
+.coach{top:calc(216px + env(safe-area-inset-top,0px));font-size:16px;padding:8px 16px}
+.prow{grid-template-columns:1fr 1.3fr 1fr}
+.prow button{white-space:nowrap;padding:8px}
+#ePlay{background:var(--surface);color:var(--ink)}
+@media (min-height:701px){.frame{top:calc(250px + env(safe-area-inset-top,0px));height:min(100vw,525px,calc(100dvh - 456px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)))}.coach{top:calc(242px + env(safe-area-inset-top,0px))}}
+.home:not(.dark){margin-bottom:12px}
+.eyetop .home{margin-bottom:0}
+@media (prefers-reduced-motion:reduce){button,.btn{transition:none}}
+</style>
+
 <script>
 /* 모델 파일 세 개는 base64 텍스트로 함께 실려 있다. 라이브러리가 원래 이름으로 요청하면 풀어서 건넨다. */
 (() => {
@@ -745,7 +800,7 @@ const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const avg = (...v) => { v = v.filter(x => x != null); return v.length ? v.reduce((a, b) => a + b) / v.length : null; };
 const med = v => { v = v.filter(x => x != null).sort((a, b) => a - b); return v.length ? v[v.length >> 1] : null; };
 const FPS = 15, MAX_SEC = 10, STEP = 1 / 30;
-function show(id) { document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id)); scrollTo(0, 0); if (id === 'sHome' && typeof drawLog === 'function') drawLog(); }
+function show(id) { document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id)); scrollTo(0, 0); if (id !== 'sCam') document.querySelectorAll('.sheet').forEach(x => x.hidden = true); if (id === 'sHome' && typeof drawLog === 'function') drawLog(); }
 
 /* ---------- 영상 ---------- */
 const v = document.createElement('video');
@@ -1310,11 +1365,11 @@ function dispName() {
   return MOVES[moveId].name;
 }
 const MODE_NAME = { quick: '간단 비교', detail: '상세 분석' };
-document.querySelectorAll('.mode').forEach(b => b.onclick = () => { focus = null; mode = b.dataset.mode; fromEye = false; $('#resBack').textContent = '← 처음 화면'; $('#modeName').textContent = MODE_NAME[mode]; startCam(); });
+document.querySelectorAll('.mode').forEach(b => b.onclick = () => { focus = null; mode = b.dataset.mode; fromEye = false; $('#resBack').textContent = '처음으로'; $('#modeName').textContent = MODE_NAME[mode]; startCam(); });
 document.querySelectorAll('.home').forEach(b => b.onclick = () => { scanStop = true; document.querySelectorAll('.sheet').forEach(x => x.hidden = true); stopCam(); stopPlay(); eStop(); drawLog(); show('sHome'); });
 $('#qReset').onclick = () => { tries = []; history = []; $('#qChips').innerHTML = ''; buildQuick(); };
 $('#qNext').onclick = () => again();
-$('#resBack').onclick = () => { stopPlay(); if (fromEye) { fromEye = false; $('#resBack').textContent = '← 처음 화면'; show('sEye'); } else show('sHome'); };
+$('#resBack').onclick = () => { stopPlay(); if (fromEye) { fromEye = false; $('#resBack').textContent = '처음으로'; show('sEye'); } else show('sHome'); };
 $('#qDetail').onclick = () => { $('#pbox').prepend(v); show('sRes'); };
 let moveId0 = null;
 const MV = () => MOVES[moveId];
@@ -1820,10 +1875,11 @@ $('#issues').addEventListener('click', e => { const b = e.target.closest('.slow'
 
 /* ---------- 느리게 다시 보기 ---------- */
 let playing = false, speed = 0.25, stopAt = null, live = new Map();
-function stopPlay() { playing = false; stopAt = null; v.pause(); $('#play').textContent = '재생'; }
+function playBtn(id, txt) { const b = $(id); b.textContent = txt; b.classList.toggle('on', txt === '멈추기'); }
+function stopPlay() { playing = false; stopAt = null; v.pause(); playBtn('#play', '재생'); }
 function playFrom(t, until) {
   v.currentTime = clamp(t, 0, dur); stopAt = until ?? null;
-  v.playbackRate = speed; playing = true; $('#play').textContent = '멈추기';
+  v.playbackRate = speed; playing = true; playBtn('#play', '멈추기');
   v.play().catch(() => stopPlay());
 }
 function slowAt(t) {
@@ -2005,11 +2061,11 @@ const startOf = c => (cmp != null && c.peak != null) ? Math.max(0, c.peak - 1.5)
 const clipOf = el => clips.find(c => c.el === el);
 let eOn = false;
 function eReset() { eStop(); eVids().forEach(el => { el.currentTime = startOf(clipOf(el)); }); }
-function eStop() { eOn = false; $('#ePlay').textContent = '재생'; clips.forEach(c => c.el.pause()); }
+function eStop() { eOn = false; playBtn('#ePlay', '재생'); clips.forEach(c => c.el.pause()); }
 $('#ePlay').onclick = () => {
   if (eOn) return eStop();
   const a = eVids()[0]; if (a && (a.ended || a.currentTime >= a.duration - 0.05)) eVids().forEach(el => { el.currentTime = startOf(clipOf(el)); });
-  eOn = true; $('#ePlay').textContent = '멈추기';
+  eOn = true; playBtn('#ePlay', '멈추기');
   eVids().forEach(el => { el.playbackRate = eRate; el.play().catch(() => {}); });
 };
 $('#eSpeeds').addEventListener('click', e => {
@@ -2018,13 +2074,13 @@ $('#eSpeeds').addEventListener('click', e => {
   eVids().forEach(el => el.playbackRate = eRate);
 });
 $('#eNext').onclick = () => { eStop(); startCam(); };
-$('#eDetail').onclick = () => { eStop(); fromEye = true; $('#resBack').textContent = '← 간단 비교로'; start(clips.at(-1).blob); };
+$('#eDetail').onclick = () => { eStop(); fromEye = true; $('#resBack').textContent = '간단 비교로'; start(clips.at(-1).blob); };
 function eLoop() {
   // 두 영상을 같은 순간에 맞춰 돌리고, 끝나면 처음부터 다시
   if (eOn && $('#sEye').classList.contains('on')) {
     const [a, b] = eVids();
     if (a) {
-      if (a.ended || a.currentTime >= a.duration - 0.03) { eStop(); $('#ePlay').textContent = '처음부터 재생'; }
+      if (a.ended || a.currentTime >= a.duration - 0.03) { eStop(); playBtn('#ePlay', '처음부터 재생'); }
       else if (b) {
         const want = startOf(clipOf(b)) + (a.currentTime - startOf(clipOf(a)));
         if (want > b.duration - 0.03) { if (!b.paused) b.pause(); }
@@ -2239,9 +2295,9 @@ function drawLog() {
   const best = Math.max(...mine.map(x => x.ok / x.n));
   const first = mine[0], last = mine.at(-1), up = Math.round((last.ok / last.n - first.ok / first.n) * 100);
   box.hidden = false;
-  box.innerHTML = `<div class="lh"><b>내 기록 · ${DIRS[dir] ? DIRS[dir].label : ''}</b><span>${mine.length > 1 ? (up > 0 ? `처음보다 통과가 ${up}%p 늘었어요` : up < 0 ? '처음보다 통과가 줄었어요' : '처음과 같아요') : '첫 기록이에요'}</span></div>
+  box.innerHTML = `<div class="lh"><b>내 기록 · ${DIRS[dir] ? DIRS[dir].label : ''}</b><span${up < 0 ? ' class="down"' : ''}>${mine.length > 1 ? (up > 0 ? `처음보다 통과가 ${up}%p 늘었어요` : up < 0 ? '처음보다 통과가 줄었어요' : '처음과 같아요') : '첫 기록이에요'}</span></div>
     <div class="bars">${mine.map(x => `<i style="--h:${Math.round(x.ok / x.n * 100)}%" class="${x.ok / x.n === best ? 'best' : ''}" title="${when(x.t)} · ${x.n}개 중 ${x.ok}개"></i>`).join('')}</div>
-    <button class="repbtn" id="repBtn">성장 리포트 만들기 (부모님께 보내기)</button>
+    <button class="repbtn" id="repBtn">부모님께 성장 리포트 보내기</button>
     <p class="lgoal">최근 ${mine.length}번 · 막대가 높을수록 통과가 많아요${streak() > 1 ? ` · <b>${streak()}일 연속 연습 중</b>` : ''}</p>`;
   $('#repBtn').onclick = showReport;
 }
@@ -2287,10 +2343,10 @@ function showReport() {
 document.addEventListener('click', e => {
   const b = e.target.closest('.say'); if (!b) return;
   e.stopPropagation();
-  if (speechSynthesis.speaking) { speechSynthesis.cancel(); b.textContent = '소리로 듣기'; return; }
+  if (speechSynthesis.speaking) { speechSynthesis.cancel(); b.textContent = '소리로 듣기', b.classList.remove('on'); return; }
   const u = new SpeechSynthesisUtterance(decodeURIComponent(b.dataset.say)); u.lang = 'ko-KR'; u.rate = 0.95;
-  u.onend = () => { b.textContent = '소리로 듣기'; };
-  b.textContent = '멈추기'; speechSynthesis.speak(u);
+  u.onend = () => { b.textContent = '소리로 듣기', b.classList.remove('on'); };
+  b.textContent = '멈추기'; b.classList.add('on'); speechSynthesis.speak(u);
 });
 
 $('#tell').onclick = async () => {
