@@ -58,14 +58,14 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
 </style>
 <section class="scr on" id="sHome">
   <div class="wrap">
-    <h1>찍으면, 고칠 점 하나를<br>바로 알려 줘요</h1>
-    <p class="sub" id="homeSub">가입 없이 바로 시작해요.</p>
+    <h1>찍으면, 고칠 점을<br>하나씩 알려 줘요</h1>
+    <p class="sub" id="homeSub">가입 없이 시작해요. 분석은 10~20초 걸려요.</p>
     <div class="modes">
       <button class="mode m-quick" data-mode="quick">
         <span class="mh"><span class="ic">눈</span><span><b>간단 비교</b><em>찍고 바로 느리게 보기</em></span><i class="go">›</i></span>
       </button>
       <button class="mode m-detail" data-mode="detail">
-        <span class="mh"><span class="ic">AI</span><span><b>상세 분석</b><em>AI가 고칠 점을 알려 줘요</em></span><i class="go">›</i></span>
+        <span class="mh"><span class="ic">AI</span><span><b>상세 분석</b><em>AI가 자세를 보고 고칠 점을 알려 줘요</em></span><i class="go">›</i></span>
       </button>
     </div>
     <div class="a2hs" id="a2hs" hidden><div><b>홈 화면에 추가해 두세요</b><span id="a2hsHow"></span></div><button id="a2hsX" aria-label="안내 닫기">×</button></div>
@@ -407,7 +407,7 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
         <button data-v="0.25" aria-pressed="true">아주 느리게</button><button data-v="0.5">느리게</button><button data-v="1">보통</button>
       </div>
     </div>
-    <p class="note">처음 배우는 아이에게 맞춘 일반적인 코칭 기준이에요. 코치님 지도가 우선이에요.<br>공중 동작은 매트 위에서, 어른이나 코치가 옆에 있을 때만 연습해요.</p>
+    <p class="note">AI가 영상 속 몸의 위치를 짐작해서 보는 거라 틀릴 수 있어요. 처음 배우는 아이에게 맞춘 일반적인 기준이고, 선생님 말이 먼저예요.<br>공중 동작은 매트 위에서, 어른이나 코치가 옆에 있을 때만 연습해요.</p>
 
     <div class="cta">
       <button class="btn" id="again">고쳐서 다시 찍기</button>
@@ -690,6 +690,11 @@ a.btn{text-decoration:none}
 @keyframes pop{0%{transform:scale(.9);opacity:.4}60%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
 .focus.ok{animation:pop .5s ease-out}
 @media (prefers-reduced-motion:reduce){.focus.ok{animation:none}}
+</style>
+
+<style>
+.say{margin-top:12px;min-height:48px;width:100%;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:16px;font-weight:700;cursor:pointer}
+.repbtn{min-height:48px;border-radius:14px;border:0;background:var(--ink);color:#fff;font-size:16px;font-weight:700;cursor:pointer}
 </style>
 
 <script>
@@ -1617,7 +1622,7 @@ function buildResult(first) {
   let whyTxt = why;
   if (lastFps && lastFps < 25) { whyTxt = `촬영 속도가 느렸어요 (1초에 ${Math.round(lastFps)}장). 밝은 곳에서 찍으면 빨라져요`; if (lvl === 'hi') lvl = 'mid'; }
   $('#trust').className = 'trust ' + lvl;
-  $('#trust').innerHTML = `<span class="dots"><i></i><i></i><i></i></span><span>${lvl === 'hi' ? '믿을 수 있는 결과예요' : lvl === 'mid' ? '대체로 맞지만 조금 틀릴 수 있어요' : '이번 결과는 틀릴 수 있어요'}${lvl === 'hi' ? '' : `<small>${whyTxt}</small>`}</span>${lvl === 'lo' ? '<button id="trustRetry">다시 찍기</button>' : ''}`;
+  $('#trust').innerHTML = `<span class="dots"><i></i><i></i><i></i></span><span>${lvl === 'hi' ? '몸이 또렷하게 보였어요' : lvl === 'mid' ? '몸이 가끔 안 보였어요 · 조금 틀릴 수 있어요' : '몸이 잘 안 보였어요 · 틀릴 수 있어요'}${lvl === 'hi' ? '' : `<small>${whyTxt}</small>`}</span>${lvl === 'lo' ? '<button id="trustRetry">다시 찍기</button>' : ''}`;
   const tr = $('#trustRetry'); if (tr) tr.onclick = () => again();
   let chips = `<span class="chip">${checked}개 중 ${ok.length}개 통과</span>`;
   const prev = first ? history.at(-1) : history.at(-2);
@@ -1635,13 +1640,13 @@ function buildResult(first) {
   if (focus && focus.move === moveId) {
     const r = R[focus.idx];
     const st = !r || r.state === 'na' ? 'na' : r.state === 'ok' ? 'ok' : 'ng';
-    fc.innerHTML = `<div class="focus ${st}"><span class="big">${st === 'ok' ? '✓' : st === 'ng' ? '!' : '?'}</span><div><small>지난번 목표 · ${focus.fix}</small><b>${st === 'ok' ? '해냈어요! 잘 고쳤어요' : st === 'ng' ? '아직이에요. 한 번 더!' : '이번엔 잘 안 보였어요'}</b>${st === 'ng' ? `<span>${r.msg.cue ? '느낌: ' + r.msg.cue : ''}</span>` : ''}</div></div>`;
-    if (first && st === 'ok') { focus = null; keepFocus(); }
+    fc.innerHTML = `<div class="focus ${st}"><span class="big">${st === 'ok' ? '✓' : st === 'ng' ? '!' : '?'}</span><div><small>지난번 목표 · ${focus.fix}</small><b>${st === 'ok' ? '해냈어요! 이번엔 기준을 통과했어요' : st === 'ng' ? '아직이에요. 한 번 더!' : '이번엔 잘 안 보였어요'}</b>${st === 'ng' ? `<span>${r.msg.cue ? '느낌: ' + r.msg.cue : ''}</span>` : ''}</div></div>`;
+    if (first && st === 'ok') { addFixed(focus.fix); focus = null; keepFocus(); }
   }
   if (sameMove && baC && prevTry.snaps[baC.m] && D.snaps[baC.m]) {
     const cur = R.find(r => r.c === baC), st = !cur || cur.state === 'na' ? 'na' : cur.state;
     const d = document.createElement('div'); d.className = 'ba';
-    d.innerHTML = `<b>${baC.label} · ${st === 'ok' ? '좋아졌어요!' : st === 'ng' ? '아직 비슷해요' : '이번엔 잘 안 보였어요'}</b><div class="bap"><figure><canvas></canvas><figcaption>지난번</figcaption></figure><figure class="${st}"><canvas></canvas><figcaption>이번</figcaption></figure></div>`;
+    d.innerHTML = `<b>${baC.label} · ${st === 'ok' ? '이번엔 기준 통과!' : st === 'ng' ? '아직 기준 아래예요' : '이번엔 잘 안 보였어요'}</b><div class="bap"><figure><canvas></canvas><figcaption>지난번</figcaption></figure><figure class="${st}"><canvas></canvas><figcaption>이번</figcaption></figure></div>`;
     fc.appendChild(d);
     const cs = d.querySelectorAll('canvas'); paintSnap(cs[0], prevTry.snaps[baC.m], baC.joints); paintSnap(cs[1], D.snaps[baC.m], baC.joints);
   }
@@ -1687,6 +1692,7 @@ function buildResult(first) {
         ${r.msg.check ? `<div class="fb chk"><b>③ 잘 됐는지 확인해요</b>다시 찍은 뒤 ${r.msg.check}</div>` : ''}
         ${r.cause ? `<div class="fb rootc"><b>원인은 ${top.indexOf(r.cause) + 1}번일 수 있어요</b>${top.indexOf(r.cause) + 1}번 ‘${r.cause.msg.fix}’를 먼저 고치면 이것도 함께 좋아지는 경우가 많아요.</div>` : ''}
         <p class="drill"><b>집에서 연습해요</b>${r.msg.drill}</p>
+        ${'speechSynthesis' in window ? `<button class="say" data-say="${encodeURIComponent(`${r.msg.fix}. ${r.msg.steps.join('. ')}. 이런 느낌으로, ${r.msg.cue}. 집에서 연습해요. ${r.msg.drill}`)}">소리로 듣기</button>` : ''}
         <button class="slow" data-t="${D.m[r.c.m]}">이 장면 느리게 보기</button>
       </article>`).join('');
     box.querySelectorAll('.issue').forEach((el, i) => { const r = top[i], g = r.msg.goal && { ...r.msg.goal, now: r.x }; paintSnap(el.querySelector('canvas'), D.snaps[r.c.m], r.c.joints, g); });
@@ -1894,7 +1900,7 @@ function drawEye() {
   if (other) st.append(cell(other, `이전 · ${other.at ? when(other.at) : other.n + '번째'}`));
   st.append(cell(cur, other ? '방금' : ''));
   if (!other) st.querySelector('b').remove();
-  $('#eyeTitle').textContent = other ? (other.peak != null && cur.peak != null ? '점프 순간을 맞췄어요' : '점프 순간 맞추는 중…') : '방금 찍은 영상';
+  $('#eyeTitle').textContent = other ? (other.peak != null && cur.peak != null ? '가장 크게 움직인 순간을 맞췄어요' : '움직인 순간을 찾는 중…') : '방금 찍은 영상';
   const prev = clips.slice(0, -1);
   $('#prevs').innerHTML = prev.length ? '<p>지난 영상과 나란히 보기</p><div class="prevrow"></div>' : '';
   prev.forEach((c, i) => {
@@ -2051,9 +2057,9 @@ function makeShareImage() {
   cv.height = Math.ceil(h); run(true);
   return cv;
 }
-let shareBlob = null;
+let shareBlob = null, shareName = '피드백';
 $('#saveImg').onclick = () => {
-  const cv = makeShareImage();
+  const cv = makeShareImage(); shareName = MV().short;
   $('#shareImg').src = cv.toDataURL('image/jpeg', 0.9);
   shareBlob = null; cv.toBlob(b => shareBlob = b, 'image/jpeg', 0.9);
   const canShare = !!(navigator.share && navigator.canShare);
@@ -2064,7 +2070,7 @@ $('#saveImg').onclick = () => {
 $('#shareClose').onclick = () => { $('#shareView').hidden = true; };
 $('#shareBtn').onclick = async () => {
   try {
-    const file = new File([shareBlob], `움직임코치-${MV().short}.jpg`, { type: 'image/jpeg' });
+    const file = new File([shareBlob], `움직임코치-${shareName}.jpg`, { type: 'image/jpeg' });
     if (navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: '움직임 코치 피드백', text: '움직임 코치로 내 동작을 분석했어요. ' + LIVE_URL });
     else throw new Error('no');
   } catch (e) { if (e && e.name !== 'AbortError') $('#shareMsg').textContent = '여기서는 공유가 안 돼요. 사진을 길게 눌러 저장하세요.'; }
@@ -2170,10 +2176,59 @@ function drawLog() {
   const best = Math.max(...mine.map(x => x.ok / x.n));
   const first = mine[0], last = mine.at(-1), up = Math.round((last.ok / last.n - first.ok / first.n) * 100);
   box.hidden = false;
-  box.innerHTML = `<div class="lh"><b>내 기록 · ${DIRS[dir] ? DIRS[dir].label : ''}</b><span>${mine.length > 1 ? (up > 0 ? `처음보다 ${up}%p 좋아졌어요` : up < 0 ? '오늘은 조금 흔들렸어요' : '꾸준히 하고 있어요') : '첫 기록이에요'}</span></div>
+  box.innerHTML = `<div class="lh"><b>내 기록 · ${DIRS[dir] ? DIRS[dir].label : ''}</b><span>${mine.length > 1 ? (up > 0 ? `처음보다 통과가 ${up}%p 늘었어요` : up < 0 ? '처음보다 통과가 줄었어요' : '처음과 같아요') : '첫 기록이에요'}</span></div>
     <div class="bars">${mine.map(x => `<i style="--h:${Math.round(x.ok / x.n * 100)}%" class="${x.ok / x.n === best ? 'best' : ''}" title="${when(x.t)} · ${x.n}개 중 ${x.ok}개"></i>`).join('')}</div>
+    <button class="repbtn" id="repBtn">성장 리포트 만들기 (부모님께 보내기)</button>
     <p class="lgoal">최근 ${mine.length}번 · 막대가 높을수록 통과가 많아요${streak() > 1 ? ` · <b>${streak()}일 연속 연습 중</b>` : ''}</p>`;
+  $('#repBtn').onclick = showReport;
 }
+function loadFixed() { try { return JSON.parse(localStorage.getItem('acro-fixed') || '[]'); } catch { return []; } }
+function addFixed(fix) { const F = loadFixed(); F.push({ t: Date.now(), fix }); try { localStorage.setItem('acro-fixed', JSON.stringify(F.slice(-30))); } catch {} }
+function showReport() {
+  const L = loadLog(); if (!L.length) return;
+  const dir = L.at(-1).dir, mine = L.filter(x => x.dir === dir), first = mine[0], last = mine.at(-1);
+  const days = loadDays().size, F = loadFixed();
+  const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1350;
+  const c = cv.getContext('2d'), FF = '"Pretendard","Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+  c.fillStyle = '#ffffff'; c.fillRect(0, 0, 1080, 1350);
+  const T = (txt, x, y, size, color, weight = 700, max = 940) => {
+    c.font = `${weight} ${size}px ${FF}`; c.fillStyle = color; let line = '', yy = y;
+    for (const ch of String(txt)) { if (c.measureText(line + ch).width > max) { c.fillText(line, x, yy); line = ch; yy += size * 1.35; } else line += ch; }
+    c.fillText(line, x, yy); return yy + size * 1.35;
+  };
+  const box = (x, y, w, h, col) => { c.fillStyle = col; c.beginPath(); c.roundRect(x, y, w, h, 36); c.fill(); };
+  T('움직임 코치', 70, 110, 34, '#c4572e');
+  T('성장 리포트', 70, 190, 68, '#191512', 800);
+  T(`${new Date(L[0].t).toLocaleDateString('ko-KR')} ~ ${new Date().toLocaleDateString('ko-KR')}`, 70, 250, 32, '#857362', 500);
+  box(70, 300, 455, 230, '#f5f0ea'); box(555, 300, 455, 230, '#f5f0ea');
+  T('찍어서 확인한 횟수', 110, 370, 30, '#857362', 600); T(`${L.length}번`, 110, 470, 84, '#191512', 800);
+  T('연습한 날', 595, 370, 30, '#857362', 600); T(`${days}일`, 595, 470, 84, '#191512', 800);
+  box(70, 560, 940, 230, '#fbeee7');
+  T(`${DIRS[dir] ? DIRS[dir].label : ''} 도는 동작 · 기준 통과`, 110, 630, 30, '#857362', 600);
+  T(mine.length > 1 ? `처음 ${first.n}개 중 ${first.ok}개  →  최근 ${last.n}개 중 ${last.ok}개` : `최근 ${last.n}개 중 ${last.ok}개`, 110, 730, 52, '#c4572e', 800);
+  let y = 880;
+  T('고친 것', 70, y, 36, '#191512', 800); y += 60;
+  if (F.length) for (const f of F.slice(-4)) y = T('✓ ' + f.fix, 70, y, 34, '#1f8a5f', 700);
+  else y = T('아직 없어요. 목표 하나를 고치면 여기에 쌓여요.', 70, y, 32, '#857362', 500);
+  y += 30;
+  if (focus && focus.fix) { T('지금 연습하는 것', 70, y, 36, '#191512', 800); y = T(focus.fix, 70, y + 60, 34, '#c4572e', 700); }
+  T('AI가 영상 속 몸의 위치를 짐작해 본 결과라 틀릴 수 있어요. 선생님 지도가 먼저예요.', 70, 1270, 26, '#a89888', 500);
+  shareName = '성장리포트';
+  $('#shareImg').src = cv.toDataURL('image/jpeg', 0.9);
+  shareBlob = null; cv.toBlob(b => shareBlob = b, 'image/jpeg', 0.9);
+  const canShare = !!(navigator.share && navigator.canShare);
+  $('#shareBtn').hidden = !canShare;
+  $('#shareMsg').textContent = canShare ? '공유하기를 누르거나, 사진을 길게 눌러 저장하세요' : '사진을 길게 눌러 저장하세요';
+  $('#shareView').hidden = false;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.say'); if (!b) return;
+  e.stopPropagation();
+  if (speechSynthesis.speaking) { speechSynthesis.cancel(); b.textContent = '소리로 듣기'; return; }
+  const u = new SpeechSynthesisUtterance(decodeURIComponent(b.dataset.say)); u.lang = 'ko-KR'; u.rate = 0.95;
+  u.onend = () => { b.textContent = '소리로 듣기'; };
+  b.textContent = '멈추기'; speechSynthesis.speak(u);
+});
 
 $('#tell').onclick = async () => {
   const data = { title: '움직임 코치', text: '동작을 찍으면 고칠 점을 바로 알려 주는 앱이에요.', url: LIVE_URL };
