@@ -8,7 +8,9 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="덤블링 코치">
-<meta name="theme-color" content="#c4572e">
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light">
+<script>document.documentElement.dataset.theme = "light";</script>
 <meta name="claude:search" content="덤블링 코치: 뛸 때 머리 젖힘과 몸 기울기까지 점검하고, 잘못 찍은 영상은 다시 찍게 하며, 간단 비교는 점프 순간을 맞춰 재생한다. 코치 채점 모드로 앱 판정을 코치 기준에 맞추고, 원인이 되는 앞 단계 문제부터 고치게 한다. 기술 이름 대신 앞으로·뒤로·옆으로 움직이는 방향을 골라 찍는다. 동작마다 앞·옆·뒤 중 어디서 찍을지 그림으로 안내하고, 찍기 전에 카메라가 서는 자리와 방향을 알려 주고, 결과를 믿어도 되는지 신호등으로 보여 주며, 고칠 점 하나를 목표로 다시 찍게 하는 앱. 간단 비교(찍은 영상을 원하는 속도로 재생해 보고 지난 영상과 나란히 보기)와 AI 상세 분석 중 고를 수 있는, 상세 분석을 고를 수 있는, 백텀블링·앞공중·옆돌기·로조에프·핸드스프링 동작을 골라 찍으면 핵심 장면을 자동으로 찾아 무엇이 문제인지와 고치는 방법, 연습법을 알려 주는 자세 코치 앱. 장면마다 통과·고쳐요 표시, 고칠 관절에 빨간 동그라미와 초록 점선 목표 자세, 느린 재생으로 다시 보기, 다시 찍으면 지난번과 비교. 베이지와 테라코타 색의 모바일 앱. 동작 분석, 폼 교정, 체조 코칭.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
 <style>
@@ -57,21 +59,18 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
 <section class="scr on" id="sHome">
   <div class="wrap">
     <h1>어떻게 볼까요?</h1>
-    <p class="sub">눌러서 고르면 바로 카메라가 켜져요.</p>
     <div class="modes">
       <button class="mode m-quick" data-mode="quick">
-        <span class="mh"><span class="ic">눈</span><span><b>간단 비교</b><em>내 눈으로 보는 비교</em></span></span>
-        <ul><li>동작 고르지 않고 <strong>바로 찍기</strong></li><li><strong>어느 방향</strong>에서 찍어도 돼요</li><li>기다림 없이 <strong>아주 느리게</strong> 재생</li><li>최근 영상 3개 <strong>나란히</strong></li></ul>
+        <span class="mh"><span class="ic">눈</span><span><b>간단 비교</b><em>찍고 바로 느리게 보기</em></span><i class="go">›</i></span>
       </button>
       <button class="mode m-detail" data-mode="detail">
-        <span class="mh"><span class="ic">AI</span><span><b>상세 분석</b><em>AI가 짚어 주는 분석</em></span></span>
-        <ul><li>동작을 고르고 <strong>정해진 방향</strong>에서 찍기</li><li>AI가 <strong>자주 하는 실수</strong> 점검 (10~20초)</li><li><strong>왜·어떻게</strong> 고칠지 알려 줘요</li><li>고칠 점 <strong>하나씩</strong> 목표로</li></ul>
+        <span class="mh"><span class="ic">AI</span><span><b>상세 분석</b><em>AI가 고칠 점을 알려 줘요</em></span><i class="go">›</i></span>
       </button>
     </div>
     <div class="a2hs" id="a2hs" hidden><div><b>홈 화면에 추가해 두세요</b><span id="a2hsHow"></span></div><button id="a2hsX" aria-label="안내 닫기">×</button></div>
     <div class="mylog" id="myLog" hidden></div>
     <button class="saved" id="savedBtn" hidden></button>
-    <p class="sub" id="homeNote" style="margin-top:22px;font-size:14px">처음 배우는 아이 기준으로, 크게 틀린 것만 짚어요.</p>
+    <p class="sub" id="homeNote" hidden></p>
   </div>
 </section>
 
@@ -658,6 +657,16 @@ a.btn{text-decoration:none}
 .bap figure.ok canvas{border-color:var(--good)}
 .bap figure.ng canvas{border-color:var(--accent)}
 .bap figcaption{font-size:15px;font-weight:700;margin-top:6px;color:var(--muted)}
+</style>
+
+<style>
+#sHome .wrap{padding-top:56px}
+#sHome h1{font-size:30px;margin-bottom:28px}
+#sHome .mode{padding:26px 22px;border:0;background:var(--soft);align-items:center}
+#sHome .mode .mh{width:100%;display:flex;align-items:center;gap:16px}
+#sHome .mode .mh b{font-size:22px}
+#sHome .mode .mh em{display:block;font-style:normal;font-size:16px;color:var(--muted);margin-top:4px;background:none;padding:0}
+#sHome .mode .go{margin-left:auto;font-style:normal;font-size:30px;color:var(--muted);line-height:1}
 </style>
 
 <script>
