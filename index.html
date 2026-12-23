@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>덤블링 코치</title>
+<title>움직임 코치</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="덤블링 코치">
+<meta name="apple-mobile-web-app-title" content="움직임 코치">
 <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="light">
 <script>document.documentElement.dataset.theme = "light";</script>
-<meta name="claude:search" content="덤블링 코치: 뛸 때 머리 젖힘과 몸 기울기까지 점검하고, 잘못 찍은 영상은 다시 찍게 하며, 간단 비교는 점프 순간을 맞춰 재생한다. 코치 채점 모드로 앱 판정을 코치 기준에 맞추고, 원인이 되는 앞 단계 문제부터 고치게 한다. 기술 이름 대신 앞으로·뒤로·옆으로 움직이는 방향을 골라 찍는다. 동작마다 앞·옆·뒤 중 어디서 찍을지 그림으로 안내하고, 찍기 전에 카메라가 서는 자리와 방향을 알려 주고, 결과를 믿어도 되는지 신호등으로 보여 주며, 고칠 점 하나를 목표로 다시 찍게 하는 앱. 간단 비교(찍은 영상을 원하는 속도로 재생해 보고 지난 영상과 나란히 보기)와 AI 상세 분석 중 고를 수 있는, 상세 분석을 고를 수 있는, 백텀블링·앞공중·옆돌기·로조에프·핸드스프링 동작을 골라 찍으면 핵심 장면을 자동으로 찾아 무엇이 문제인지와 고치는 방법, 연습법을 알려 주는 자세 코치 앱. 장면마다 통과·고쳐요 표시, 고칠 관절에 빨간 동그라미와 초록 점선 목표 자세, 느린 재생으로 다시 보기, 다시 찍으면 지난번과 비교. 베이지와 테라코타 색의 모바일 앱. 동작 분석, 폼 교정, 체조 코칭.">
+<meta name="claude:search" content="움직임 코치: 뛸 때 머리 젖힘과 몸 기울기까지 점검하고, 잘못 찍은 영상은 다시 찍게 하며, 간단 비교는 점프 순간을 맞춰 재생한다. 코치 채점 모드로 앱 판정을 코치 기준에 맞추고, 원인이 되는 앞 단계 문제부터 고치게 한다. 기술 이름 대신 앞으로·뒤로·옆으로 움직이는 방향을 골라 찍는다. 동작마다 앞·옆·뒤 중 어디서 찍을지 그림으로 안내하고, 찍기 전에 카메라가 서는 자리와 방향을 알려 주고, 결과를 믿어도 되는지 신호등으로 보여 주며, 고칠 점 하나를 목표로 다시 찍게 하는 앱. 간단 비교(찍은 영상을 원하는 속도로 재생해 보고 지난 영상과 나란히 보기)와 AI 상세 분석 중 고를 수 있는, 상세 분석을 고를 수 있는, 백텀블링·앞공중·옆돌기·로조에프·핸드스프링 동작을 골라 찍으면 핵심 장면을 자동으로 찾아 무엇이 문제인지와 고치는 방법, 연습법을 알려 주는 자세 코치 앱. 장면마다 통과·고쳐요 표시, 고칠 관절에 빨간 동그라미와 초록 점선 목표 자세, 느린 재생으로 다시 보기, 다시 찍으면 지난번과 비교. 베이지와 테라코타 색의 모바일 앱. 동작 분석, 폼 교정, 체조 코칭.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
 <style>
 /* 찍기 → 자동 분석 → 고칠 점. 한 화면에 한 가지 일 */
@@ -1967,7 +1967,7 @@ function makeShareImage() {
       return ls.length * size * gap;
     };
     if (draw) { ctx.fillStyle = col.bg; ctx.fillRect(0, 0, Wd, cv.height); }
-    y += text(`덤블링 코치 · ${dispName()} · ${new Date().toLocaleDateString('ko-KR')}`, 30, 600, col.muted, P, Wd - P * 2);
+    y += text(`움직임 코치 · ${dispName()} · ${new Date().toLocaleDateString('ko-KR')}`, 30, 600, col.muted, P, Wd - P * 2);
     y += 10;
     y += text(ng.length ? `고칠 점 ${ng.length}개 · ${checked}개 중 ${ok.length}개 통과` : `모두 통과! ${checked}개 중 ${ok.length}개`, 60, 800, col.ink, P, Wd - P * 2, 1.3);
     if (ng.length > 3) y += text('가장 중요한 3개만 담았어요', 30, 600, col.muted, P, Wd - P * 2);
@@ -2042,7 +2042,7 @@ $('#shareClose').onclick = () => { $('#shareView').hidden = true; };
 $('#shareBtn').onclick = async () => {
   try {
     const file = new File([shareBlob], `덤블링코치-${MV().short}.jpg`, { type: 'image/jpeg' });
-    if (navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: '덤블링 코치 피드백' });
+    if (navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: '움직임 코치 피드백' });
     else throw new Error('no');
   } catch (e) { if (e && e.name !== 'AbortError') $('#shareMsg').textContent = '여기서는 공유가 안 돼요. 사진을 길게 눌러 저장하세요.'; }
 };
