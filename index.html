@@ -385,6 +385,12 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
       <h1 id="rTitle">고칠 점이 2개 있어요</h1>
       <div class="chips" id="rChips"></div>
       <div class="moves" id="moveSwitch" role="group" aria-label="동작 바꾸기" hidden></div>
+      <div class="vsw" id="varSwitch" hidden>
+        <p id="varQ">손으로 바닥을 짚었나요?</p>
+        <div class="vrow" id="varRow"><button data-v="air">안 짚었어요</button><button data-v="hand">짚었어요</button></div>
+        <p>누구 기준으로 볼까요?</p>
+        <div class="vrow" id="lvlRow"><button data-l="kid">처음 배우는 아이</button><button data-l="pro">선수 (더 엄격)</button></div>
+      </div>
     </div>
     <button class="btn two" id="saveImg" style="min-height:52px;font-size:16px">선생님·부모님께 결과 보내기</button>
     <h2 class="sech" id="flowH">장면별로 보기</h2>
@@ -407,7 +413,7 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
         <button data-v="0.25" aria-pressed="true">아주 느리게</button><button data-v="0.5">느리게</button><button data-v="1">보통</button>
       </div>
     </div>
-    <p class="note">AI가 영상 속 몸의 위치를 짐작해서 보는 거라 틀릴 수 있어요. 처음 배우는 아이에게 맞춘 일반적인 기준이고, 선생님 말이 먼저예요.<br>공중 동작은 매트 위에서, 어른이나 코치가 옆에 있을 때만 연습해요.</p>
+    <p class="note">AI가 영상 속 몸의 위치를 짐작해서 보는 거라 틀릴 수 있어요. 처음 배우는 아이에게 맞춘 일반적인 기준이고, 선생님 말이 먼저예요. 선수 기준은 체조·트램펄린 채점 규정의 자세 기준을 참고했어요.<br>공중 동작은 매트 위에서, 어른이나 코치가 옆에 있을 때만 연습해요.</p>
 
     <div class="cta">
       <button class="btn" id="again">고쳐서 다시 찍기</button>
@@ -695,6 +701,15 @@ a.btn{text-decoration:none}
 <style>
 .say{margin-top:12px;min-height:48px;width:100%;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:16px;font-weight:700;cursor:pointer}
 .repbtn{min-height:48px;border-radius:14px;border:0;background:var(--ink);color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+</style>
+
+<style>
+.vsw{margin-top:10px;background:var(--surface);border-radius:18px;padding:14px 16px}
+.vsw p{margin:0 0 8px;font-size:15px;font-weight:700}
+.vsw .vrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.vsw .vrow:last-child{margin-bottom:0}
+.vsw button{min-height:48px;border-radius:14px;border:1px solid var(--line);background:#fff;font-size:15px;font-weight:700;cursor:pointer;color:var(--ink)}
+.vsw button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 </style>
 
 <script>
@@ -1192,7 +1207,7 @@ const C = {
       steps: ['준비에서 무릎을 충분히 굽혀요', '다리와 팔을 동시에 쭉 펴며 위로 뛰어요'], cue: '머리로 천장을 찍는 느낌',
       why: '높이 떠야 몸을 다 돌릴 시간이 생겨요. 낮으면 착지 전에 회전이 끝나지 않아요.', drill: '제자리 높이뛰기 × 10번, 뛸 때마다 손으로 머리 위 하늘 찍기', goal: { type: 'up', target: 0.9 } } }),
   tuck: m => ({ m, label: '몸 말기', key: 'hipAng', joints: [25, 26], air: true,
-    judge: x => x > 120 ? ['hi', 2] : x > 95 ? ['hi', 1] : null,
+    judge: x => x > 150 ? ['hi', 2] : x > 135 ? ['hi', 1] : null,   // 채점 규정: 몸통과 허벅지 사이가 135° 이하여야 '말았다'고 본다
     good: '공중에서 몸을 작게 말았어요',
     hi: { prob: '공중에서 무릎과 가슴 사이가 멀어요', fix: '무릎을 가슴으로 꽉 당겨요', check: '공중 장면에서 무릎과 가슴 사이에 주먹 하나만 들어갈 만큼 가까우면 성공이에요.',
       steps: ['가장 높은 곳에서 무릎을 가슴 쪽으로 끌어와요', '두 손으로 정강이를 잡아요'], cue: '몸이 작은 공이 된 느낌',
@@ -1316,8 +1331,17 @@ function judgeWith(c, x) {
     const side = ov.op === '>' ? 'hi' : 'lo', msgSide = c[side] ? side : (c.hi ? 'hi' : 'lo');
     return [msgSide, Math.abs(x - ov.th) > (isHeight(c) ? 0.25 : 15) ? 2 : 1];
   }
+  if (level === 'pro' && PRO[c.label]) { const r = PRO[c.label](x); if (r && c[r[0]]) return r; if (r === null && c.label !== '착지 쿠션') return null; }
   return c.judge(x);
 }
+// 선수 기준: 채점 규정이 요구하는 자세(말기 135° 이하, 곧은 자세는 45° 넘게 굽으면 인정 안 됨, 10°·20°·30° 단계 감점)를 따른다
+const PRO = {
+  '다리 펴기': x => x < 150 ? ['lo', 2] : x < 165 ? ['lo', 1] : null,
+  '팔 쭉 펴기': x => x < 150 ? ['lo', 2] : x < 165 ? ['lo', 1] : null,
+  '몸 일자': x => x < 135 ? ['lo', 2] : x < 160 ? ['lo', 1] : null,
+  '몸 말기': x => x > 135 ? ['hi', 2] : x > 110 ? ['hi', 1] : null,
+  '착지 쿠션': x => x < 75 ? ['lo', 2] : x < 90 ? ['lo', 1] : undefined,
+};
 function evaluate() {
   const res = [];
   for (const c of MV().checks) {
@@ -1360,7 +1384,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('.moves button'); if (!b) return;
   const inResult = !!b.closest('#moveSwitch');
   setDir(b.dataset.id);
-  if (inResult) { $('#moveSwitch').hidden = true; reanalyse(); }
+  if (inResult) { forcedVariant = null; $('#moveSwitch').hidden = $('#varSwitch').hidden = true; reanalyse(); }
 });
 setDir(dirId);
 
@@ -1397,7 +1421,7 @@ async function peakTime(el, total) {
 }
 let skipView = false;
 async function start(file) {
-  skipView = false;
+  skipView = false; forcedVariant = null;
   if (!fromEye) dbSave(file);
   stopCam(); stopPlay(); $('#holder').appendChild(v); live.clear();
   while (busy || camBusy) await new Promise(r => setTimeout(r, 30));
@@ -1468,11 +1492,34 @@ function handsDown(inv) {
   const wr = [15, 16].map(i => f.lm[i]).filter(p => p.v >= 0.4).map(p => p.y * H);
   return wr.length > 0 && Math.max(...wr) >= ground - 0.35 * inv.torso;
 }
+let forcedVariant = null, level = 'kid';
+function variantVotes() {
+  // 거꾸로 선 장면마다 '손 짚음'과 '몸 말고 공중'의 증거를 따로 센다. 한 장면만 보고 정하지 않는다.
+  const feet = D.frames.map(x => x.footY).filter(x => x != null).sort((a, b) => a - b);
+  const out = { hand: 0, tuck: 0 };
+  if (feet.length < 4) return out;
+  const ground = feet[Math.floor(feet.length * 0.8)];
+  const torso = med(D.frames.filter(f => f.ok).map(f => f.torso));
+  for (const f of D.frames) {
+    if (!f.ok || !f.lm || f.lean == null || f.lean < 90) continue;
+    const wr = [15, 16].map(i => f.lm[i]).filter(p => p.v >= 0.4).map(p => p.y * H);
+    const sh = (f.lm[11].y + f.lm[12].y) / 2 * H;
+    // 손 짚음: 손목이 바닥 높이에 있고, 어깨보다 뚜렷이 아래에 있고, 팔이 머리 위로 뻗어 있다
+    if (wr.length && Math.max(...wr) >= ground - 0.3 * torso && Math.max(...wr) > sh + 0.3 * torso && f.arm > 110) out.hand++;
+    // 공중돌기: 엉덩이와 무릎을 함께 접어 몸을 말았다
+    if (f.hipAng != null && f.knee != null && f.hipAng < 110 && f.knee < 115) out.tuck++;
+  }
+  return out;
+}
 function pickVariant() {
   const d = DIRS[dirId];
   if (d.fixed) return d.fixed;
-  const inv = findInvert(D.frames);
-  return inv && handsDown(inv) ? d.hand : d.air;
+  if (forcedVariant && (forcedVariant === d.air || forcedVariant === d.hand)) return forcedVariant;
+  const v = variantVotes();
+  if (v.hand > v.tuck) return d.hand;
+  if (v.tuck > v.hand || v.hand === 0) return d.air;
+  let pref = null; try { pref = JSON.parse(localStorage.getItem('acro-variant') || '{}')[dirId]; } catch {}
+  return pref === d.hand ? d.hand : d.air;
 }
 function viewProblem() {
   // 서 있는 장면들로 찍은 방향과 크기를 확인한다. 맞지 않으면 틀린 지적을 하느니 다시 찍게 한다.
@@ -1487,6 +1534,7 @@ function viewProblem() {
 async function judgeAll(first) {
   moveId = pickVariant();
   D.m = MV().kind === 'invert' ? findInvert(D.frames) : findSalto(D.frames);
+  if (!D.m && forcedVariant) { forcedVariant = null; moveId = pickVariant(); D.m = MV().kind === 'invert' ? findInvert(D.frames) : findSalto(D.frames); }   // 고른 동작의 장면이 영상에 없으면 자동 판단으로 돌아간다
   if (!D.m) {
     fail(MV().kind === 'invert' ? '거꾸로 서는 장면을 찾지 못했어요' : '점프 장면을 찾지 못했어요',
       `‘${DIRS[dirId].label}’ 동작을 고른 게 맞는지 보고, 시작부터 끝까지 다 나오게 찍어 주세요.`);
@@ -1507,7 +1555,22 @@ async function reanalyse() {
   stopPlay(); $('#holder').appendChild(v);
   if (await judgeAll(false)) { $('#pbox').prepend(v); v.currentTime = D.m[sceneKeys()[0]]; show('sRes'); }
 }
-$('#moveTag').onclick = () => { $('#moveSwitch').hidden = !$('#moveSwitch').hidden; };
+function drawVar() {
+  const d = DIRS[dirId];
+  $('#varQ').hidden = $('#varRow').hidden = !!d.fixed;
+  $('#varRow').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(d[b.dataset.v] === moveId)));
+  $('#lvlRow').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.l === level)));
+}
+$('#moveTag').onclick = () => { const h = !$('#moveSwitch').hidden; $('#moveSwitch').hidden = $('#varSwitch').hidden = h; drawVar(); };
+$('#varSwitch').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.v) {
+    forcedVariant = DIRS[dirId][b.dataset.v];
+    try { const o = JSON.parse(localStorage.getItem('acro-variant') || '{}'); o[dirId] = forcedVariant; localStorage.setItem('acro-variant', JSON.stringify(o)); } catch {}
+  } else level = b.dataset.l;
+  $('#moveSwitch').hidden = $('#varSwitch').hidden = true; reanalyse();
+});
+document.addEventListener('click', e => { if (e.target.id === 'goPro') { level = 'pro'; reanalyse(); } });
 function fail(title, sub, canForce) { $('#failTitle').textContent = title; $('#failSub').textContent = sub; $('#failForce').hidden = !canForce; show('sFail'); }
 $('#failForce').onclick = async () => {
   skipView = true; show('sScan'); $('#scanTxt').textContent = '거의 다 됐어요';
@@ -1607,7 +1670,7 @@ function paintSnap(target, snap, joints, goal) {
 
 /* ---------- 결과 화면 ---------- */
 function buildResult(first) {
-  $('#moveTag').textContent = `${DIRS[dirId].label} · ${dispName()}(으)로 봤어요 · 바꾸기`;
+  $('#moveTag').textContent = `${DIRS[dirId].label} · ${dispName()}(으)로 봤어요${level === 'pro' ? ' · 선수 기준' : ''} · 아니면 눌러요`;
   const ng = orderIssues(R);
   const ok = R.filter(r => r.state === 'ok'), checked = ok.length + ng.length;
   const top = ng;
@@ -1676,7 +1739,7 @@ function buildResult(first) {
   // 고칠 점
   const box = $('#issues');
   if (!top.length) {
-    box.innerHTML = checked ? '<div class="allgood"><h3>기준을 모두 통과했어요</h3><p>같은 동작을 더 높이, 더 깔끔하게 반복해 봐요.</p></div>'
+    box.innerHTML = checked ? (level === 'pro' ? '<div class="allgood"><h3>선수 기준도 모두 통과했어요</h3><p>같은 동작을 더 높이, 더 깔끔하게 반복해 봐요.</p></div>' : '<div class="allgood"><h3>기준을 모두 통과했어요</h3><p>이제 더 엄격한 선수 기준으로도 볼 수 있어요.</p><button class="btn two" id="goPro" style="margin-top:12px">선수 기준으로 다시 보기</button></div>')
       : '<div class="allgood"><h3>몸이 잘 보이지 않았어요</h3><p>옆에서, 몸 전체가 나오게 다시 찍어 주세요.</p></div>';
   } else {
     box.innerHTML = top.map((r, i) => `
