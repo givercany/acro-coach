@@ -58,7 +58,8 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
 </style>
 <section class="scr on" id="sHome">
   <div class="wrap">
-    <h1>어떻게 볼까요?</h1>
+    <h1>찍으면, 고칠 점 하나를<br>바로 알려 줘요</h1>
+    <p class="sub" id="homeSub">가입 없이 바로 시작해요.</p>
     <div class="modes">
       <button class="mode m-quick" data-mode="quick">
         <span class="mh"><span class="ic">눈</span><span><b>간단 비교</b><em>찍고 바로 느리게 보기</em></span><i class="go">›</i></span>
@@ -68,8 +69,11 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
       </button>
     </div>
     <div class="a2hs" id="a2hs" hidden><div><b>홈 화면에 추가해 두세요</b><span id="a2hsHow"></span></div><button id="a2hsX" aria-label="안내 닫기">×</button></div>
+    <div class="today" id="today" hidden></div>
     <div class="mylog" id="myLog" hidden></div>
     <button class="saved" id="savedBtn" hidden></button>
+    <p class="trustline"><span>가입·로그인 없음</span><span>영상은 내 휴대폰에만 저장</span></p>
+    <button class="tell" id="tell">친구·학부모에게 이 앱 보내기</button>
     <p class="sub" id="homeNote" hidden></p>
   </div>
 </section>
@@ -382,7 +386,7 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
       <div class="chips" id="rChips"></div>
       <div class="moves" id="moveSwitch" role="group" aria-label="동작 바꾸기" hidden></div>
     </div>
-    <button class="btn two" id="saveImg" style="min-height:52px;font-size:16px">피드백을 사진으로 저장·공유</button>
+    <button class="btn two" id="saveImg" style="min-height:52px;font-size:16px">선생님·부모님께 결과 보내기</button>
     <h2 class="sech" id="flowH">장면별로 보기</h2>
     <div class="flow" id="flow"></div>
     <p class="praise" id="praise" hidden></p>
@@ -667,6 +671,25 @@ a.btn{text-decoration:none}
 #sHome .mode .mh b{font-size:22px}
 #sHome .mode .mh em{display:block;font-style:normal;font-size:16px;color:var(--muted);margin-top:4px;background:none;padding:0}
 #sHome .mode .go{margin-left:auto;font-style:normal;font-size:30px;color:var(--muted);line-height:1}
+</style>
+
+<style>
+#sHome h1{font-size:28px;line-height:1.3;margin-bottom:8px}
+#sHome #homeSub{margin:0 0 24px;font-size:16px}
+.today{margin-top:12px;background:color-mix(in srgb,var(--accent) 8%,#fff);border:1px solid color-mix(in srgb,var(--accent) 28%,transparent);border-radius:20px;padding:18px 20px}
+.today small{display:block;font-size:14px;font-weight:700;color:var(--accent)}
+.today b{display:block;font-size:20px;margin-top:4px}
+.today p{margin:6px 0 0;font-size:15px;color:var(--muted)}
+.trow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.trow button{min-height:48px;border-radius:14px;border:0;font-size:16px;font-weight:700;cursor:pointer;background:var(--accent);color:var(--accent-ink)}
+.trow #tDone{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.trow #tDone:disabled{color:var(--good);cursor:default}
+.trustline{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0}
+.trustline span{font-size:13px;font-weight:600;color:var(--muted);background:var(--surface);border-radius:999px;padding:6px 12px}
+.tell{margin-top:10px;align-self:flex-start;border:0;background:none;color:var(--accent);font-size:15px;font-weight:700;padding:8px 0;cursor:pointer;text-decoration:underline}
+@keyframes pop{0%{transform:scale(.9);opacity:.4}60%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
+.focus.ok{animation:pop .5s ease-out}
+@media (prefers-reduced-motion:reduce){.focus.ok{animation:none}}
 </style>
 
 <script>
@@ -1268,7 +1291,7 @@ function dispName() {
 }
 const MODE_NAME = { quick: '간단 비교', detail: '상세 분석' };
 document.querySelectorAll('.mode').forEach(b => b.onclick = () => { focus = null; mode = b.dataset.mode; fromEye = false; $('#resBack').textContent = '← 처음 화면'; $('#modeName').textContent = MODE_NAME[mode]; startCam(); });
-document.querySelectorAll('.home').forEach(b => b.onclick = () => { scanStop = true; stopCam(); stopPlay(); eStop(); drawLog(); show('sHome'); });
+document.querySelectorAll('.home').forEach(b => b.onclick = () => { scanStop = true; document.querySelectorAll('.sheet').forEach(x => x.hidden = true); stopCam(); stopPlay(); eStop(); drawLog(); show('sHome'); });
 $('#qReset').onclick = () => { tries = []; history = []; $('#qChips').innerHTML = ''; buildQuick(); };
 $('#qNext').onclick = () => again();
 $('#resBack').onclick = () => { stopPlay(); if (fromEye) { fromEye = false; $('#resBack').textContent = '← 처음 화면'; show('sEye'); } else show('sHome'); };
@@ -1625,7 +1648,7 @@ function buildResult(first) {
   const nextGoal = ng.find(r => !r.cause) || ng[0];
   $('#again').textContent = nextGoal ? '1번만 고쳐서 다시 찍기' : '다시 찍기';
   $('#again').onclick = () => {
-    if (nextGoal) { focus = { move: moveId, idx: MV().checks.indexOf(nextGoal.c), fix: nextGoal.msg.fix }; keepFocus(); }
+    if (nextGoal) { focus = { move: moveId, idx: MV().checks.indexOf(nextGoal.c), fix: nextGoal.msg.fix, drill: nextGoal.msg.drill, cue: nextGoal.msg.cue }; keepFocus(); }
     again();
   };
 
@@ -2041,8 +2064,8 @@ $('#saveImg').onclick = () => {
 $('#shareClose').onclick = () => { $('#shareView').hidden = true; };
 $('#shareBtn').onclick = async () => {
   try {
-    const file = new File([shareBlob], `덤블링코치-${MV().short}.jpg`, { type: 'image/jpeg' });
-    if (navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: '움직임 코치 피드백' });
+    const file = new File([shareBlob], `움직임코치-${MV().short}.jpg`, { type: 'image/jpeg' });
+    if (navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: '움직임 코치 피드백', text: '움직임 코치로 내 동작을 분석했어요. ' + LIVE_URL });
     else throw new Error('no');
   } catch (e) { if (e && e.name !== 'AbortError') $('#shareMsg').textContent = '여기서는 공유가 안 돼요. 사진을 길게 눌러 저장하세요.'; }
 };
@@ -2120,7 +2143,27 @@ function logAttempt(ok, checked, goal) {
   const L = loadLog(); L.push({ t: Date.now(), dir: dirId, ok, n: checked, goal });
   try { localStorage.setItem('acro-log', JSON.stringify(L.slice(-60))); } catch {}
 }
+const dayKey = t => new Date(t).toLocaleDateString('sv');
+function loadDays() { let d = []; try { d = JSON.parse(localStorage.getItem('acro-days') || '[]'); } catch {} return new Set([...d, ...loadLog().map(x => dayKey(x.t))]); }
+function streak() {
+  const S = loadDays(); let n = 0, t = Date.now();
+  if (!S.has(dayKey(t))) t -= 864e5;
+  while (S.has(dayKey(t))) { n++; t -= 864e5; }
+  return n;
+}
+function drawToday() {
+  const box = $('#today'); if (!box) return;
+  if (!focus || !focus.fix) { box.hidden = true; return; }
+  let d = []; try { d = JSON.parse(localStorage.getItem('acro-days') || '[]'); } catch {}
+  const done = d.includes(dayKey(Date.now()));
+  box.hidden = false;
+  box.innerHTML = `<small>오늘의 연습 하나</small><b>${focus.fix}</b>${focus.drill ? `<p>${focus.drill}</p>` : ''}
+    <div class="trow"><button id="tDone" ${done ? 'disabled' : ''}>${done ? '오늘 연습 완료 ✓' : '연습했어요'}</button><button id="tShoot">찍어서 확인하기</button></div>`;
+  $('#tDone').onclick = () => { if (!d.includes(dayKey(Date.now()))) d.push(dayKey(Date.now())); try { localStorage.setItem('acro-days', JSON.stringify(d.slice(-90))); } catch {} drawLog(); };
+  $('#tShoot').onclick = () => document.querySelector('.mode[data-mode="detail"]').click();
+}
 function drawLog() {
+  drawToday();
   const L = loadLog(), box = $('#myLog');
   if (!L.length) { box.hidden = true; return; }
   const dir = L.at(-1).dir, mine = L.filter(x => x.dir === dir).slice(-8);
@@ -2129,9 +2172,13 @@ function drawLog() {
   box.hidden = false;
   box.innerHTML = `<div class="lh"><b>내 기록 · ${DIRS[dir] ? DIRS[dir].label : ''}</b><span>${mine.length > 1 ? (up > 0 ? `처음보다 ${up}%p 좋아졌어요` : up < 0 ? '오늘은 조금 흔들렸어요' : '꾸준히 하고 있어요') : '첫 기록이에요'}</span></div>
     <div class="bars">${mine.map(x => `<i style="--h:${Math.round(x.ok / x.n * 100)}%" class="${x.ok / x.n === best ? 'best' : ''}" title="${when(x.t)} · ${x.n}개 중 ${x.ok}개"></i>`).join('')}</div>
-    <p class="lgoal">최근 ${mine.length}번 · 막대가 높을수록 통과가 많아요</p>${focus && focus.fix ? `<p class="lgoal">다음 목표 · <b>${focus.fix}</b></p>` : ''}`;
+    <p class="lgoal">최근 ${mine.length}번 · 막대가 높을수록 통과가 많아요${streak() > 1 ? ` · <b>${streak()}일 연속 연습 중</b>` : ''}</p>`;
 }
 
+$('#tell').onclick = async () => {
+  const data = { title: '움직임 코치', text: '동작을 찍으면 고칠 점을 바로 알려 주는 앱이에요.', url: LIVE_URL };
+  try { if (navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(LIVE_URL); $('#tell').textContent = '주소를 복사했어요. 붙여넣어 보내세요'; } } catch {}
+};
 (function boot() {
   const onLive = location.hostname.endsWith('github.io') || location.hostname === 'localhost';
   if (!onLive) {
@@ -2142,7 +2189,7 @@ function drawLog() {
       a.target = '_blank'; a.rel = 'noopener'; a.style.textDecoration = 'none';
       b.replaceWith(a);
     });
-    document.querySelector('#sHome .sub').textContent = '누르면 웹 화면이 열리고 바로 카메라가 켜져요.';
+    $('#homeSub').textContent = '누르면 웹 화면이 열리고 바로 카메라가 켜져요.';
     $('#homeNote').textContent = '찍은 영상은 그 휴대폰 브라우저에만 저장돼요.';
   } else {
     showSaved(); drawLog();
