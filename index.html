@@ -58,14 +58,17 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
 </style>
 <section class="scr on" id="sHome">
   <div class="wrap">
-    <h1>찍으면, 고칠 점을<br>하나씩 알려 줘요</h1>
+    <h1>몸 풀고, 찍고,<br>하나씩 고쳐요</h1>
     <p class="sub" id="homeSub">가입 없이 시작해요. 분석은 10~20초 걸려요.</p>
     <div class="modes">
+      <button class="mode m-detail" data-mode="detail">
+        <span class="mh"><span class="ic">AI</span><span><b>상세 분석</b><em>고칠 점과 위험 신호 보기</em></span><i class="go">›</i></span>
+      </button>
+      <button class="mode m-drill" data-mode="drill">
+        <span class="mh"><span class="ic">몸</span><span><b>연습하기</b><em>카메라가 바른 자세만 세 줘요</em></span><i class="go">›</i></span>
+      </button>
       <button class="mode m-quick" data-mode="quick">
         <span class="mh"><span class="ic">눈</span><span><b>간단 비교</b><em>찍고 바로 느리게 보기</em></span><i class="go">›</i></span>
-      </button>
-      <button class="mode m-detail" data-mode="detail">
-        <span class="mh"><span class="ic">AI</span><span><b>상세 분석</b><em>AI가 자세를 보고 고칠 점을 알려 줘요</em></span><i class="go">›</i></span>
       </button>
     </div>
     <div class="a2hs" id="a2hs" hidden><div><b>홈 화면에 추가해 두세요</b><span id="a2hsHow"></span></div><button id="a2hsX" aria-label="안내 닫기">×</button></div>
@@ -381,6 +384,7 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
     <div class="verdict">
       <button class="movetag" id="moveTag">백텀블링 기준 · 바꾸기</button>
       <div class="trust" id="trust"></div>
+      <div class="risk" id="riskCard"></div>
       <div id="focusCard"></div>
       <h1 id="rTitle">고칠 점이 2개 있어요</h1>
       <div class="chips" id="rChips"></div>
@@ -415,9 +419,7 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
     </div>
     <p class="note">AI가 영상 속 몸의 위치를 짐작해서 보는 거라 틀릴 수 있어요. 처음 배우는 아이에게 맞춘 일반적인 기준이고, 선생님 말이 먼저예요. 선수 기준은 체조·트램펄린 채점 규정의 자세 기준을 참고했어요.<br>공중 동작은 매트 위에서, 어른이나 코치가 옆에 있을 때만 연습해요.</p>
 
-    <div class="cta">
-      <button class="btn" id="again">고쳐서 다시 찍기</button>
-    </div>
+    <div class="cta"><div id="ctaRow"><button class="btn" id="practice">연습하기</button><button class="btn" id="again">다시 찍기</button></div></div>
   </div>
 </section>
 
@@ -449,6 +451,64 @@ h1{margin:0;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.02e
 .dirs div{background:var(--surface);border-radius:14px;padding:10px 8px;text-align:center;font-size:14px}
 .dirs b{display:block;font-size:16px}
 .dirs svg{background:none;margin-bottom:4px}
+</style>
+<!-- 땅에서 하는 연습 -->
+<section class="scr" id="sLive">
+  <video id="lcam" playsinline muted autoplay></video><canvas id="lcv"></canvas>
+  <div class="ltop"><button class="howbtn" id="lStop">그만하기</button><button class="howbtn" id="lMute">소리 끄기</button></div>
+  <div class="lcount" aria-live="off"><b id="lNum">0</b><span id="lOf">/ 8번</span></div>
+  <div class="lbot"><div class="lmsg" id="lMsg" role="status">몸이 다 보이게 서요</div><div class="lbar"><i id="lBar"></i></div></div>
+  <canvas class="lmini" id="lMini" data-fig="sit" data-ink="#ffffff" width="260" height="260"></canvas>
+  <div class="lcard" id="lIntro"><div class="in">
+    <span class="dirtag" id="lStep">1 / 4</span>
+    <canvas id="lFig" data-fig="sit" width="520" height="520"></canvas>
+    <h2 id="lName"></h2><p class="lhow" id="lHow"></p><p class="why3" id="lHow2"></p>
+    <button class="btn" id="lGo">시작</button><button class="btn two" id="lSkip">건너뛰기</button>
+  </div></div>
+  <div class="lcard" id="lEnd" hidden><div class="in">
+    <span class="lok">✓</span><h2 id="lEndT"></h2><p class="lhow" id="lEndS"></p>
+    <button class="btn" id="lNext">다시 찍어서 확인하기</button><button class="btn two" id="lEndHome">처음으로</button>
+  </div></div>
+</section>
+<div class="sheet" id="ready" hidden><div class="in" role="dialog" aria-modal="true"></div></div>
+<div class="sheet" id="drills" hidden><div class="in" role="dialog" aria-modal="true" aria-labelledby="drT">
+  <h2 id="drT">어떤 연습을 할까요?</h2><div id="drList"></div><button class="btn two" id="drX">닫기</button>
+</div></div>
+<style>
+#sLive{position:relative;background:#0e0b09;color:#fff;min-height:100dvh;overflow:hidden}
+#sLive>video,#lcv{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#sLive.mir>video,#sLive.mir #lcv{transform:scaleX(-1)}
+.ltop{position:absolute;z-index:2;top:calc(12px + env(safe-area-inset-top,0px));left:12px;right:12px;display:flex;justify-content:space-between}
+.lcount{position:absolute;z-index:2;top:calc(64px + env(safe-area-inset-top,0px));left:0;right:0;text-align:center;text-shadow:0 2px 16px rgb(0 0 0/.7);pointer-events:none}
+.lcount b{display:block;font-size:132px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.lcount b.hit{animation:pop .35s ease-out}
+.lcount span{font-size:22px;font-weight:700}
+.lbot{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:0 16px calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
+.lmsg{align-self:center;background:#ffc04d;color:#2b211a;border-radius:18px;padding:14px 22px;font-size:24px;font-weight:800;text-align:center}
+.lmsg.ok{background:#1f8a5f;color:#fff}
+.lbar{height:10px;border-radius:9px;background:rgb(255 255 255/.25);overflow:hidden}.lbar i{display:block;height:100%;width:0;background:#3ddc97;transition:width .2s}
+.lmini{position:absolute;z-index:2;right:12px;bottom:calc(116px + env(safe-area-inset-bottom,0px));width:104px;height:104px;border-radius:18px;background:rgb(0 0 0/.5)}
+.lcard{position:absolute;z-index:4;inset:0;background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center;overflow:auto}
+.lcard[hidden]{display:none}
+.lcard .in{width:100%;max-width:440px;padding:24px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.lcard .dirtag{background:var(--soft);color:var(--accent);font-weight:800;border-radius:999px;padding:6px 14px;font-size:15px}
+#lFig{width:min(64vw,260px,38dvh);aspect-ratio:1;background:var(--surface);border-radius:28px}
+.lcard h2{font-size:28px;margin:6px 0 0}.lhow{margin:0;font-size:19px;font-weight:600}.lcard .why3{margin:0 0 8px;color:var(--muted);font-size:16px}
+.lok{width:96px;height:96px;border-radius:50%;background:var(--good);color:#fff;display:grid;place-items:center;font-size:52px;font-weight:800;animation:pop .5s ease-out}
+#ready .txt{align-self:center}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.col2{display:grid;gap:8px}
+#drList{display:grid;gap:8px}
+.dr{display:flex;align-items:center;gap:14px;width:100%;min-height:84px;padding:8px 14px 8px 8px;border:0;border-radius:18px;background:var(--surface);color:var(--ink);text-align:left;cursor:pointer}
+.dr canvas{width:72px;height:72px;border-radius:14px;background:#fff;flex:none}.dr b{display:block;font-size:18px}.dr small{font-size:14px;color:var(--muted);font-weight:600}
+.risk{display:flex;gap:14px;align-items:center;border-radius:20px;padding:16px 18px}
+.risk i{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:24px;font-weight:800;color:#fff;background:#8b8178}
+.risk b{display:block;font-size:20px}.risk span{display:block;font-size:15px;line-height:1.4;margin-top:2px}
+.risk.red{background:#fde8e5}.risk.red i{background:#d23b2c}.risk.red b{color:#a82a1d}
+.risk.yel{background:#fff3d9}.risk.yel i{background:#b97a00}.risk.yel b{color:#7a5000}
+.risk.grn{background:#e3f1ea}.risk.grn i{background:var(--good)}.risk.grn b{color:#14603f}
+.risk.na{background:var(--surface)}
+#ctaRow.rev #practice{order:2}
+.issue .prac{margin:0}
 </style>
 <div class="sheet" id="safe" hidden><div class="in" role="dialog" aria-modal="true" aria-labelledby="sTitle">
   <span class="dirtag">처음 한 번만</span>
@@ -750,10 +810,10 @@ button:focus-visible,a.btn:focus-visible,label:focus-within{outline:3px solid va
 #tell{margin-top:12px}
 .mylog .lh span.down{color:var(--muted)}
 /* 아이콘 */
-.home::before,.movetag::after,#play::before,#ePlay::before,.slow::before,.say::before,#saveImg::before,#tell::before,.repbtn::before,#shareBtn::before,#again::before,#eNext::before,#failBtn::before,#tShoot::before,#fb::before,#ff::after{content:"";flex:none;width:20px;height:20px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.home::before,.movetag::after,#play::before,#ePlay::before,.slow::before,.say::before,#saveImg::before,#tell::before,.repbtn::before,#shareBtn::before,#again::before,#eNext::before,#failBtn::before,#fb::before,#ff::after{content:"";flex:none;width:20px;height:20px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
 .home,#fb{--i:var(--i-back)} #ff{--i:var(--i-next)} .movetag{--i:var(--i-down)}
 #play,#ePlay,.slow{--i:var(--i-play)} #play.on,#ePlay.on,.say.on{--i:var(--i-stop)} .say{--i:var(--i-sound)}
-#saveImg,#tell,.repbtn,#shareBtn{--i:var(--i-send)} #again,#eNext,#failBtn,#tShoot{--i:var(--i-cam)}
+#saveImg,#tell,.repbtn,#shareBtn{--i:var(--i-send)} #again,#eNext,#failBtn{--i:var(--i-cam)}
 @media (max-height:700px){.moves.dark button small{display:none}.moves.dark button{min-height:44px}}
 /* 안내 틀은 위·아래 버튼 사이에만 놓여 어떤 휴대폰에서도 버튼을 덮지 않는다 */
 .frame{top:calc(224px + env(safe-area-inset-top,0px));transform:translateX(-50%);aspect-ratio:auto;height:min(100vw,525px,calc(100dvh - 430px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)))}
@@ -807,6 +867,7 @@ const v = document.createElement('video');
 v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto';
 $('#holder').appendChild(v);
 let W = 0, H = 0, dur = 0;
+const W0 = () => W, H0 = () => H;
 function loadVideo(file) {
   return new Promise((ok, bad) => {
     const done = () => { v.onloadeddata = v.onerror = null; clearTimeout(tm); };
@@ -941,8 +1002,10 @@ function openGuide() {
   $('#guide').hidden = false;
 }
 function maybeGuide() {
+  if (mode === 'detail') { if (!readyOK()) { if (!lookOnly) openReady(); return; } } else {
   let safe = true; try { safe = !!localStorage.getItem('acro-safe'); } catch {}
   if (!safe) { $('#safe').hidden = false; return; }
+  }
   const key = 'acro-guide2-' + (mode === 'quick' ? 'quick' : dirId);
   let seen = false; try { seen = !!localStorage.getItem(key); localStorage.setItem(key, '1'); } catch {}
   if (!seen) openGuide();
@@ -968,6 +1031,7 @@ function setupPick() {
   $('#pickMoves').hidden = mode === 'quick';
 }
 async function startCam() {
+  lookOnly = false;
   try {
     if (!navigator.mediaDevices || !window.MediaRecorder) throw new Error('no');
     stream = await navigator.mediaDevices.getUserMedia({ audio: false,
@@ -1015,6 +1079,7 @@ function beginRec() {
     if (getPose && pose && pose.reset) pose.reset();
     clearInterval(recTimer);
     const blob = new Blob(chunks, { type: recorder.mimeType || type || 'video/mp4' });
+    fromRec = true;
     if (blob.size) (mode === 'quick' ? addClip(blob) : start(blob));
   };
   recorder.start(250);
@@ -1032,6 +1097,7 @@ function beginRec() {
 }
 $('#shutter').onclick = () => {
   if (!stream) return startCam();
+  if (mode === 'detail' && !readyOK() && !(recorder && recorder.state === 'recording')) { lookOnly = false; return openReady(); }
   if (counting) return cancelCount();
   if (recorder && recorder.state === 'recording') return recorder.stop();
   if (!timerSec) return beginRec();
@@ -1045,7 +1111,7 @@ $('#shutter').onclick = () => {
 };
 let lastFps = null;
 const onPick = input => input.addEventListener('change', async () => {
-  const fs = [...input.files]; input.value = ''; lastFps = null; if (!fs.length) return;
+  fromRec = false; const fs = [...input.files]; input.value = ''; lastFps = null; if (!fs.length) return;
   if (mode === 'quick') { for (const f of fs.slice(-3)) await addClip(f); }
   else start(fs[0]);
 });
@@ -1103,7 +1169,7 @@ async function sense(skipFirst) {
 }
 
 /* ---------- 자세 값 (화면에는 숫자를 쓰지 않고 판단에만 쓴다) ---------- */
-function makeFrame(t, lm) {
+function makeFrame(t, lm, W = W0(), H = H0()) {
   const f = { t, lm, ok: false };
   if (!lm) return f;
   const P = i => ({ x: lm[i].x * W, y: lm[i].y * H, v: lm[i].v });
@@ -1229,7 +1295,23 @@ function findInvert(frames) {
 let D = null;   // 분석 결과
 const near = t => D.frames.filter(f => f.ok && Math.abs(f.t - t) <= 2.01 / FPS);
 const val = (t, key) => med(near(t).map(f => f[key]));
-const frameAt = t => D.frames[clamp(Math.round(t * FPS), 0, D.frames.length - 1)];
+const frameAt = t => D.frames.reduce((a, b) => (Math.abs(b.t - t) < Math.abs(a.t - t) ? b : a));   // 긴 영상은 중간부터 보므로 순서가 아니라 시각으로 찾는다
+// 뛰는 순간처럼 0.1초면 지나가는 자세는 평균을 내면 앞뒤 자세와 섞인다. 그 구간에서 가장 잘 편(또는 가장 굽힌) 값을 쓴다.
+const winV = (a, b, key) => [...D.frames, ...(D.dense || [])].filter(f => f.ok && f.t >= a - .001 && f.t <= b + .001 && f[key] != null).map(f => f[key]);
+const hiV = (a, b, key) => { const x = winV(a, b, key); return x.length ? Math.max(...x) : null; };
+const loV = (a, b, key) => { const x = winV(a, b, key); return x.length ? Math.min(...x) : null; };
+const DENSE = new Map();
+async function denser() {
+  // 뛰기와 착지 앞뒤만 두 배 촘촘히 한 번 더 본다
+  if (!D.key || !D.m) return;
+  const k = D.key + '|' + (D.m.take ?? D.m.inv).toFixed(2) + '|' + D.m.land.toFixed(2);
+  if (!DENSE.has(k)) {
+    const rs = [D.m.take != null ? [D.m.take - .2, D.m.take + .14] : [D.m.inv - .1, D.m.inv + .1], [D.m.land - .05, D.m.land + .32]], add = [];
+    for (const f of D.frames) { const t = f.t + .5 / FPS; if (t < dur && rs.some(r => t >= r[0] && t <= r[1])) { await seekTo(t); await frameReady(); add.push({ t, lm: await senseRaw() }); } }
+    DENSE.set(k, add);
+  }
+  D.dense = DENSE.get(k).filter(f => quality(f.lm) >= .5).map(f => makeFrame(f.t, f.lm));
+}
 
 /* ---------- 동작별 장면과 점검 기준 (처음 배우는 아이 기준: 크게 틀린 것만 짚는다) ---------- */
 // goal: 목표 자세를 그리는 방법. type knee/arm/elbow/hip 은 그 관절 각도를 target 으로 돌려 그리고, lean 은 상체를 세우고, up 은 몸을 위로 올려 그린다.
@@ -1243,10 +1325,10 @@ const C = {
     lo: { prob: '쪼그려 앉을 만큼 너무 깊이 앉았어요', fix: '의자 높이까지만 앉아요', check: '준비 장면에서 엉덩이가 무릎보다 높이 있으면 성공이에요.',
       steps: ['허벅지가 바닥과 나란해지기 전에 멈춰요', '멈추지 말고 바로 튀어 올라요'], cue: '앉자마자 튕겨 나가는 느낌',
       why: '너무 깊이 앉으면 일어나는 데 힘을 다 써서 높이 못 떠요.', drill: '거울 보며 같은 깊이로 앉았다 튀어 오르기 × 10번', goal: { type: 'knee', target: 110 } } }),
-  legsStraight: (m, w) => ({ m, label: w.label || '다리 펴기', key: 'knee', joints: [25, 26, 27, 28],
+  legsStraight: (m, w) => ({ m, label: w.label || '다리 펴기', key: 'knee', get: m === 'take' ? () => hiV(D.m.take - .15, D.m.take + .12, 'knee') : null, joints: [25, 26, 27, 28],
     judge: x => x < 110 ? ['lo', 2] : x < 135 ? ['lo', 1] : null,
     good: w.good, lo: { ...w, goal: { type: 'knee', target: 172 } } }),
-  armsUp: (m, w) => ({ m, label: w.label || '팔 올리기', key: 'arm', joints: [13, 14, 15, 16],
+  armsUp: (m, w) => ({ m, label: w.label || '팔 올리기', key: 'arm', get: m === 'take' ? () => hiV(D.m.take - .2, D.m.take + .15, 'arm') : null, joints: [13, 14, 15, 16],
     judge: x => x < 90 ? ['lo', 2] : x < 120 ? ['lo', 1] : null,
     good: w.good, lo: { ...w, goal: { type: 'arm', target: 168 } } }),
   armsStraight: m => ({ m, label: '팔 쭉 펴기', key: 'elbow', joints: [13, 14],
@@ -1279,7 +1361,7 @@ const C = {
     lo: { prob: '다리가 하늘까지 가지 않고 옆으로 지나갔어요', fix: '다리를 하늘로 차올려 넘겨요', check: '거꾸로 장면에서 발이 손 바로 위, 하늘 쪽을 향하면 성공이에요.',
       steps: ['손을 짚는 순간 뒷다리를 힘차게 차올려요', '다리가 머리 위를 지나가게 해요'], cue: '다리로 하늘에 무지개를 그리는 느낌',
       why: '다리가 높이 지나가야 동작이 커지고 착지할 때 균형 잡기가 쉬워요.', drill: '벽에 손 짚고 다리 하나씩 하늘로 차올리기 × 10번' } }),
-  landKnee: m => ({ m, label: '착지 쿠션', key: 'knee', joints: [25, 26], land: true,
+  landKnee: m => ({ m, label: '착지 쿠션', key: 'knee', get: () => loV(D.m.land, D.m.land + .3, 'knee'), joints: [25, 26], land: true,
     judge: x => x > 174 ? ['hi', 2] : x > 168 ? ['hi', 1] : x < 70 ? ['lo', 2] : x < 85 ? ['lo', 1] : null,
     good: '착지할 때 무릎으로 충격을 잘 받았어요',
     hi: { prob: '무릎이 펴진 채로 뻣뻣하게 착지했어요', fix: '발이 닿는 순간 무릎을 살짝 굽혀요', check: '착지 장면에서 무릎이 살짝 앞으로 굽어 있으면 성공이에요.',
@@ -1294,7 +1376,7 @@ const C = {
   takeLean: (m, w) => ({ m, label: '뛰는 방향', key: 'lean', joints: [11, 12],
     judge: x => x > 40 ? ['hi', 2] : x > 25 ? ['hi', 1] : null,
     good: w.good, hi: { ...w, goal: { type: 'lean', target: 5 } } }),
-  landChest: (m, hard, soft) => ({ m, label: '가슴 세우기', key: 'lean', joints: [11, 12], land: true,
+  landChest: (m, hard, soft) => ({ m, label: '가슴 세우기', key: 'lean', get: () => med(winV(D.m.land + .1, D.m.land + .42, 'lean')) ?? val(D.m.land, 'lean'), joints: [11, 12], land: true,
     judge: x => x > hard ? ['hi', 2] : x > soft ? ['hi', 1] : null,
     good: '착지할 때 가슴을 잘 세웠어요',
     hi: { prob: '착지할 때 상체가 앞으로 많이 숙여졌어요', fix: '착지하며 가슴을 들고 앞을 봐요', check: '착지 장면에서 어깨가 엉덩이 바로 위에 있으면 성공이에요.',
@@ -1365,8 +1447,8 @@ function dispName() {
   return MOVES[moveId].name;
 }
 const MODE_NAME = { quick: '간단 비교', detail: '상세 분석' };
-document.querySelectorAll('.mode').forEach(b => b.onclick = () => { focus = null; mode = b.dataset.mode; fromEye = false; $('#resBack').textContent = '처음으로'; $('#modeName').textContent = MODE_NAME[mode]; startCam(); });
-document.querySelectorAll('.home').forEach(b => b.onclick = () => { scanStop = true; document.querySelectorAll('.sheet').forEach(x => x.hidden = true); stopCam(); stopPlay(); eStop(); drawLog(); show('sHome'); });
+document.querySelectorAll('.mode').forEach(b => b.onclick = () => { if (b.dataset.mode === 'drill') return openDrills(); mode = b.dataset.mode; fromEye = false; $('#resBack').textContent = '처음으로'; $('#modeName').textContent = MODE_NAME[mode]; startCam(); });
+document.querySelectorAll('.home').forEach(b => b.onclick = () => { scanStop = true; document.querySelectorAll('.sheet').forEach(x => x.hidden = true); stopCam(); stopPlay(); eStop(); stopLive(); drawLog(); show('sHome'); });
 $('#qReset').onclick = () => { tries = []; history = []; $('#qChips').innerHTML = ''; buildQuick(); };
 $('#qNext').onclick = () => again();
 $('#resBack').onclick = () => { stopPlay(); if (fromEye) { fromEye = false; $('#resBack').textContent = '처음으로'; show('sEye'); } else show('sHome'); };
@@ -1490,7 +1572,7 @@ async function start(file) {
     const p = await getPose(); if (p.reset) p.reset();
     const ckey = `${file.size}|${dur.toFixed(3)}|${W}x${H}|${precise ? 2 : 1}`;
     if (FRAME_CACHE.has(ckey)) {
-      D = { frames: FRAME_CACHE.get(ckey).map(f => makeFrame(f.t, f.lm)), m: null };
+      D = { frames: FRAME_CACHE.get(ckey).map(f => makeFrame(f.t, f.lm)), m: null, key: ckey };
       if (!D.frames.some(f => f.ok)) return fail('몸을 잘 찾지 못했어요', '이렇게 다시 찍어 주세요.');
       $('#scanTxt').textContent = '거의 다 됐어요';
       if (!(await judgeAll(true))) return;
@@ -1530,7 +1612,7 @@ async function start(file) {
     }
     despike(frames);
     FRAME_CACHE.set(ckey, frames.map(f => ({ t: f.t, lm: f.lm })));
-    D = { frames, m: null };
+    D = { frames, m: null, key: ckey };
   } catch (e) { console.error(e); return fail('자세 인식을 준비하지 못했어요', '인터넷 연결을 확인하고 다시 해 주세요.'); }
   if (!D.frames.some(f => f.ok)) return fail('몸을 잘 찾지 못했어요', '이렇게 다시 찍어 주세요.');
   $('#scanTxt').textContent = '거의 다 됐어요';
@@ -1581,6 +1663,9 @@ function viewProblem() {
   const up = D.frames.filter(f => f.ok && f.lean < 25 && f.shw != null);
   if (up.length < 3) return null;
   const ratio = med(up.map(f => f.shw / f.torso)), size = med(up.map(f => f.torso)) / H;
+  // 몸이 실제로 돌았는지: 공중(또는 손 짚은) 장면 가운데 하나는 옆으로 눕거나 거꾸로여야 한다
+  const mid = D.frames.filter(f => f.ok && f.lean != null && f.t > D.m[sceneKeys()[0]] && f.t < D.m.land + .1);
+  if (mid.length >= 3 && Math.max(...mid.map(f => f.lean)) < 75) return ['도는 장면이 없었어요', '점프나 앉았다 일어나기라면 처음 화면의 ‘연습하기’에서 세어 드려요. 도는 동작이라면 시작부터 착지까지 다 나오게 찍어 주세요.'];
   if (size < 0.06) return ['너무 멀리서 찍었어요', '몸이 작아서 자세를 정확히 볼 수 없어요. 2~3걸음 더 가까이에서 찍어 주세요.'];
   if (dirId === 'side' && ratio < 0.3) return ['앞에서 찍어 주세요', '옆으로 도는 동작은 배가 폰을 보게 서서 찍어야 다리가 넘어가는 모습이 보여요.'];
   if (dirId !== 'side' && ratio > 0.65) return ['옆에서 찍어 주세요', '앞으로·뒤로 도는 동작은 폰이 옆모습을 보게 찍어야 무릎과 팔이 정확히 보여요.'];
@@ -1597,6 +1682,7 @@ async function judgeAll(first) {
   }
   const bad = skipView ? null : viewProblem();
   if (bad) { fail(bad[0], bad[1], true); return false; }
+  await denser();
   D.snaps = {};
   for (const m of sceneKeys()) D.snaps[m] = await makeSnap(D.m[m]);
   R = evaluate(); buildResult(first);
@@ -1725,7 +1811,7 @@ function paintSnap(target, snap, joints, goal) {
 
 /* ---------- 결과 화면 ---------- */
 function buildResult(first) {
-  $('#moveTag').textContent = `${DIRS[dirId].label} · ${dispName()}(으)로 봤어요${level === 'pro' ? ' · 선수 기준' : ''} · 아니면 눌러요`;
+  $('#moveTag').textContent = `${dispName()}(으)로 봤어요${level === 'pro' ? ' · 선수 기준' : ''} · 바꾸기`;
   const ng = orderIssues(R);
   const ok = R.filter(r => r.state === 'ok'), checked = ok.length + ng.length;
   const top = ng;
@@ -1769,10 +1855,9 @@ function buildResult(first) {
     const cs = d.querySelectorAll('canvas'); paintSnap(cs[0], prevTry.snaps[baC.m], baC.joints); paintSnap(cs[1], D.snaps[baC.m], baC.joints);
   }
   const nextGoal = ng.find(r => !r.cause) || ng[0];
-  $('#again').textContent = nextGoal ? '1번만 고쳐서 다시 찍기' : '다시 찍기';
+  buildRisk(nextGoal);
   $('#again').onclick = () => {
-    if (nextGoal) { focus = { move: moveId, idx: MV().checks.indexOf(nextGoal.c), fix: nextGoal.msg.fix, drill: nextGoal.msg.drill, cue: nextGoal.msg.cue }; keepFocus(); }
-    again();
+    setFocus(nextGoal); again();
   };
 
   // 네 장면 한눈에
@@ -1809,10 +1894,11 @@ function buildResult(first) {
         <div class="fb how"><b>② 이렇게 고쳐요</b><ol>${r.msg.steps.map(x => `<li>${x}</li>`).join('')}</ol><p class="cue2">이런 느낌으로 · <strong>${r.msg.cue}</strong></p></div>
         ${r.msg.check ? `<div class="fb chk"><b>③ 잘 됐는지 확인해요</b>다시 찍은 뒤 ${r.msg.check}</div>` : ''}
         ${r.cause ? `<div class="fb rootc"><b>원인은 ${top.indexOf(r.cause) + 1}번일 수 있어요</b>${top.indexOf(r.cause) + 1}번 ‘${r.cause.msg.fix}’를 먼저 고치면 이것도 함께 좋아지는 경우가 많아요.</div>` : ''}
-        <p class="drill"><b>집에서 연습해요</b>${r.msg.drill}</p>
-        ${'speechSynthesis' in window ? `<button class="say" data-say="${encodeURIComponent(`${r.msg.fix}. ${r.msg.steps.join('. ')}. 이런 느낌으로, ${r.msg.cue}. 집에서 연습해요. ${r.msg.drill}`)}">소리로 듣기</button>` : ''}
+        <button class="btn prac" data-prac="${i}">카메라가 세 주는 연습 · ${DR[DRILL_OF[r.c.label] || 'sit'].name}</button>
+        ${'speechSynthesis' in window ? `<button class="say" data-say="${encodeURIComponent(`${r.msg.fix}. ${r.msg.steps.join('. ')}. 이런 느낌으로, ${r.msg.cue}. `)}">소리로 듣기</button>` : ''}
         <button class="slow" data-t="${D.m[r.c.m]}">이 장면 느리게 보기</button>
       </article>`).join('');
+    box.querySelectorAll('.prac').forEach(b => b.onclick = e => { e.stopPropagation(); const r = top[+b.dataset.prac]; setFocus(r); goDrill(DRILL_OF[r.c.label] || 'sit'); });
     box.querySelectorAll('.issue').forEach((el, i) => { const r = top[i], g = r.msg.goal && { ...r.msg.goal, now: r.x }; paintSnap(el.querySelector('canvas'), D.snaps[r.c.m], r.c.joints, g); });
   }
   buildChecklist();
@@ -2263,9 +2349,10 @@ $('#failHow').onclick = () => openGuide();
 $('#safeOk').onclick = () => { try { localStorage.setItem('acro-safe', '1'); } catch {} $('#safe').hidden = true; maybeGuide(); };
 /* 내 기록: 날짜별 통과 개수를 이 휴대폰에 남겨 늘고 있는지 보여 준다 */
 function loadLog() { try { return JSON.parse(localStorage.getItem('acro-log') || '[]'); } catch { return []; } }
+let logged = null, fromRec = false;
 function logAttempt(ok, checked, goal) {
-  if (!checked) return;
-  const L = loadLog(); L.push({ t: Date.now(), dir: dirId, ok, n: checked, goal });
+  if (!checked || (D.key && logged === D.key)) return; logged = D.key || null;
+  const L = loadLog(); L.push({ t: Date.now(), dir: dirId, ok, n: checked, goal, rec: fromRec ? 1 : 0 });
   try { localStorage.setItem('acro-log', JSON.stringify(L.slice(-60))); } catch {}
 }
 const dayKey = t => new Date(t).toLocaleDateString('sv');
@@ -2279,13 +2366,13 @@ function streak() {
 function drawToday() {
   const box = $('#today'); if (!box) return;
   if (!focus || !focus.fix) { box.hidden = true; return; }
-  let d = []; try { d = JSON.parse(localStorage.getItem('acro-days') || '[]'); } catch {}
-  const done = d.includes(dayKey(Date.now()));
+  const id = focus.d || 'sit', done = drillLog().some(x => x.id === id && dayKey(x.t) === today0());
   box.hidden = false;
-  box.innerHTML = `<small>오늘의 연습 하나</small><b>${focus.fix}</b>${focus.drill ? `<p>${focus.drill}</p>` : ''}
-    <div class="trow"><button id="tDone" ${done ? 'disabled' : ''}>${done ? '오늘 연습 완료 ✓' : '연습했어요'}</button><button id="tShoot">찍어서 확인하기</button></div>`;
-  $('#tDone').onclick = () => { if (!d.includes(dayKey(Date.now()))) d.push(dayKey(Date.now())); try { localStorage.setItem('acro-days', JSON.stringify(d.slice(-90))); } catch {} drawLog(); };
-  $('#tShoot').onclick = () => document.querySelector('.mode[data-mode="detail"]').click();
+  box.innerHTML = `<small>오늘의 연습 하나${done ? ' · 완료 ✓' : ''}</small><b>${focus.fix}</b><p>${DR[id].name} ${goalOf(id)}${DR[id].hold ? '초' : '번'}</p>
+    <div class="trow"><button id="tShoot">${done ? '찍어서 확인하기' : '연습하기'}</button><button id="tDone">${done ? '한 번 더 연습' : '찍어서 확인하기'}</button></div>`;
+  const film = () => document.querySelector('.mode[data-mode="detail"]').click(), prac = () => goDrill(id);
+  $('#tDone').onclick = done ? prac : film;
+  $('#tShoot').onclick = done ? film : prac;
 }
 function drawLog() {
   drawToday();
@@ -2319,9 +2406,8 @@ function showReport() {
   T('움직임 코치', 70, 110, 34, '#c4572e');
   T('성장 리포트', 70, 190, 68, '#191512', 800);
   T(`${new Date(L[0].t).toLocaleDateString('ko-KR')} ~ ${new Date().toLocaleDateString('ko-KR')}`, 70, 250, 32, '#857362', 500);
-  box(70, 300, 455, 230, '#f5f0ea'); box(555, 300, 455, 230, '#f5f0ea');
-  T('찍어서 확인한 횟수', 110, 370, 30, '#857362', 600); T(`${L.length}번`, 110, 470, 84, '#191512', 800);
-  T('연습한 날', 595, 370, 30, '#857362', 600); T(`${days}일`, 595, 470, 84, '#191512', 800);
+  const reps = drillLog().filter(x => x.chk && !DR[x.id].hold).reduce((a, x) => a + x.good, 0);
+  [['찍어서 확인', `${L.length}번`], ['바른 자세 연습', `${reps}번`], ['연습한 날', `${days}일`]].forEach(([k, n], i) => { const x = 70 + i * 320; box(x, 300, 300, 230, '#f5f0ea'); T(k, x + 32, 370, 30, '#857362', 600); T(n, x + 32, 470, 72, '#191512', 800); });
   box(70, 560, 940, 230, '#fbeee7');
   T(`${DIRS[dir] ? DIRS[dir].label : ''} 도는 동작 · 기준 통과`, 110, 630, 30, '#857362', 600);
   T(mine.length > 1 ? `처음 ${first.n}개 중 ${first.ok}개  →  최근 ${last.n}개 중 ${last.ok}개` : `최근 ${last.n}개 중 ${last.ok}개`, 110, 730, 52, '#c4572e', 800);
@@ -2353,6 +2439,290 @@ $('#tell').onclick = async () => {
   const data = { title: '움직임 코치', text: '동작을 찍으면 고칠 점을 바로 알려 주는 앱이에요.', url: LIVE_URL };
   try { if (navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(LIVE_URL); $('#tell').textContent = '주소를 복사했어요. 붙여넣어 보내세요'; } } catch {}
 };
+/* ================= 다치지 않게: 찍기 전 확인 · 위험 신호 · 지침 ================= */
+const LS = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set: (k, x) => { try { localStorage.setItem(k, JSON.stringify(x)); } catch {} } };
+const today0 = () => dayKey(Date.now());
+let mute = LS.get('acro-mute', false), lookOnly = false;
+function say(txt, now = true) {
+  if (mute || !('speechSynthesis' in window)) return;
+  if (now) speechSynthesis.cancel(); else if (speechSynthesis.speaking) return;
+  const u = new SpeechSynthesisUtterance(txt); u.lang = 'ko-KR'; u.rate = 1.05; speechSynthesis.speak(u);
+}
+const readyOK = () => { const r = LS.get('acro-ready', null); return !!r && r.d === today0() && r.ok; };
+function openReady(step = 'pain') {
+  const S = {
+    pain: { tag: '찍기 전 확인', h: '오늘 아픈 곳이 있나요?', b: [['없어요', () => openReady('mat')], ['있어요', () => openReady('rest')]], pair: true, t: ['찍어 둔 영상만 볼래요', look] },
+    mat: { tag: '찍기 전 확인', h: '매트 위인가요?<br>어른이 옆에 있나요?', b: [['네, 둘 다 있어요', () => openReady('warm')], ['아니요', () => openReady('ground')]], pair: true, p: '앱은 자세를 알려 줄 뿐, 넘어지는 걸 막아 주지는 못해요.' },
+    warm: { tag: '마지막이에요', h: '몸을 풀고 찍을까요?', b: [['2분 준비운동 하기', () => { done(); startLive(WARM, 'warm'); }], ['이미 몸을 풀었어요', () => { done(); $('#ready').hidden = true; maybeGuide(); }]], p: '카메라가 자세를 보면서 횟수를 세 줘요.' },
+    rest: { tag: '오늘은 쉬어요', h: '아픈 날에는<br>덤블링을 쉬어요', b: [['처음으로', home], ['찍어 둔 영상만 볼래요', look]], p: '머리나 목이 아프거나, 부딪힌 뒤 어지러우면 지금 바로 어른에게 말해요.', t: ['의사나 선생님이 해도 된다고 했어요', () => openReady('mat')] },
+    ground: { tag: '이렇게 해요', h: '그럼 오늘은<br>땅에서 하는 연습부터 해요', b: [['연습 고르기', () => { stopCam(); show('sHome'); openDrills(); }], ['찍어 둔 영상만 볼래요', look]], p: '도는 동작은 매트와 어른이 있을 때 찍어요.' },
+  }[step];
+  function done() { LS.set('acro-ready', { d: today0(), ok: true }); }
+  function look() { lookOnly = true; $('#ready').hidden = true; $('#camHint').textContent = '아래 ‘찍어 둔 영상’을 눌러 고르세요'; }
+  function home() { stopCam(); show('sHome'); }
+  const box = $('#ready .in');
+  box.innerHTML = `<span class="dirtag">${S.tag}</span><h2>${S.h}</h2>${S.p ? `<p class="why3">${S.p}</p>` : ''}<div class="${S.pair ? 'row2' : 'col2'}">${S.b.map((b, i) => `<button class="btn${i || S.pair ? ' two' : ''}" data-i="${i}">${b[0]}</button>`).join('')}</div>${S.t ? `<button class="txt" data-t>${S.t[0]}</button>` : ''}`;
+  box.querySelectorAll('[data-i]').forEach(b => b.onclick = S.b[+b.dataset.i][1]);
+  const t = box.querySelector('[data-t]'); if (t) t.onclick = S.t[1];
+  $('#ready').hidden = false;
+  say(S.h.replace(/<br>/g, ' ') + (step === 'rest' ? ' ' + S.p : ''));
+}
+// 위험 신호: 이번 영상에서 다칠 수 있는 모습만 따로 뽑는다. 2 = 멈추고 땅에서 연습, 1 = 조심
+const RISK = {
+  '팔 쭉 펴기': { t: '손 짚을 때 팔이 굽었어요', w: '몸을 못 받치면 머리가 바닥에 닿을 수 있어요', d: 'plank' },
+  '높이': { t: '낮게 떴어요', w: '다 돌기 전에 바닥에 닿을 수 있어요', d: 'sit' },
+  '착지 쿠션': { t: '무릎을 편 채 착지했어요', w: '무릎과 발목이 충격을 크게 받아요', d: 'land', dir: 'hi' },
+  '가슴 세우기': { t: '착지할 때 앞으로 쏠렸어요', w: '앞으로 넘어지기 쉬워요', d: 'land' },
+};
+function tired() {
+  const L = loadLog().filter(x => x.rec && dayKey(x.t) === today0() && Date.now() - x.t < 72e5), k = L.slice(-3).map(x => x.ok / x.n);
+  if (k.length === 3 && L.slice(-3).every(x => x.dir === L.at(-1).dir) && k[0] > k[1] && k[1] > k[2]) return '세 번 연속 통과가 줄었어요';
+  return L.length && L.length % 10 === 0 ? `오늘 ${L.length}번 찍었어요` : null;
+}
+function riskOf() {
+  const rs = R.filter(r => RISK[r.c.label]);
+  const hit = rs.filter(r => r.state === 'ng' && (!RISK[r.c.label].dir || RISK[r.c.label].dir === r.dir)).sort((a, b) => b.sev - a.sev);
+  if (hit.length) return { lv: hit[0].sev, ...RISK[hit[0].c.label] };
+  return { lv: rs.some(r => r.state === 'ok') && rs.filter(r => r.state === 'na').length <= 1 ? 0 : -1 };
+}
+const DRILL_OF = { '준비 무릎': 'sit', '높이': 'sit', '다리 펴기': 'reach', '팔 올리기': 'reach', '출발 팔': 'reach', '어깨 열기': 'reach', '뛰는 방향': 'reach', '머리 위치': 'reach', '몸 말기': 'knee', '착지 쿠션': 'land', '가슴 세우기': 'land', '팔 쭉 펴기': 'plank', '몸 일자': 'plank', '다리 하늘로': 'plank' };
+function goDrill(id) {
+  if (ON_LIVE) return startLive([id], 'drill');
+  window.open(LIVE_URL + '?drill=' + id, '_blank', 'noopener');
+}
+function buildRisk(nextGoal) {
+  const k = riskOf(), rest = tired(), box = $('#riskCard');
+  const st = k.lv === 2 ? 'red' : k.lv === 1 || rest ? 'yel' : k.lv === 0 ? 'grn' : 'na';
+  const T = { red: ['지금은 멈춰요', `${k.t} · ${k.w}`], yel: k.lv === 1 ? ['조심해요', `${k.t} · ${k.w}`] : ['잠깐 쉬어요', `${rest}. 물 마시고 3분 쉬어요`], grn: ['위험 신호를 못 찾았어요', '이번 영상에서 본 점검만으로 말하는 거예요'], na: ['위험한지 볼 수 없었어요', '착지까지 몸이 다 나오게 찍어 주세요'] }[st];
+  box.className = 'risk ' + st;
+  box.innerHTML = `<i>${{ red: '✋', yel: '!', grn: '✓', na: '?' }[st]}</i><div><b>${T[0]}</b><span>${T[1]}</span>${k.lv === 1 && rest ? `<span>${rest}. 3분 쉬었다 해요</span>` : ''}</div>`;
+  const id = k.lv === 2 ? k.d : nextGoal ? DRILL_OF[nextGoal.c.label] || 'sit' : null;
+  const pr = $('#practice');
+  pr.hidden = !id; $('#ctaRow').className = id ? 'row2 rev' : '';
+  if (id) { pr.textContent = k.lv === 2 ? '땅에서 먼저 연습' : '연습하기'; pr.onclick = () => { setFocus(nextGoal); goDrill(id); }; }
+  $('#again').classList.toggle('two', !!id);
+  $('#again').textContent = '다시 찍기';
+  return k;
+}
+function setFocus(g) { if (g) { focus = { move: moveId, idx: MV().checks.indexOf(g.c), fix: g.msg.fix, drill: g.msg.drill, cue: g.msg.cue, d: DRILL_OF[g.c.label] }; keepFocus(); } }
+
+/* ================= 땅에서 하는 연습: 카메라가 바른 자세만 센다 ================= */
+const NUM = ['', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열하나', '열둘', '열셋', '열넷', '열다섯', '열여섯'];
+const P0 = { s: 0, t: 0, tr: 0, a: 8, u: 0, w: 0, dy: 0 };
+const DR = {
+  sit: { name: '앉았다 일어나기', how: '의자에 앉듯 천천히 앉아요', good: '뛰는 힘', view: 'side', n: 8, max: 14, pace: 3000,
+    kf: [[0, {}], [.4, { s: 22, t: 72, tr: 32, a: 90 }], [.55, { s: 22, t: 72, tr: 32, a: 90 }], [1, {}]],
+    step(s, f) {
+      const k = f.knee; if (k == null) return;
+      if (s.ph !== 'down') { if (k > 152) s.ph = 'up'; else if (s.ph === 'up' && k < 145) { s.ph = 'down'; s.min = k; s.lean = f.lean; } return; }
+      if (k < s.min) { s.min = k; s.lean = f.lean; }
+      if (k > 152) { s.ph = 'up'; if (s.min <= 120) return s.lean > 62 ? '가슴을 세우고 앉아요' : 1; return '조금만 더 앉아요'; }
+    } },
+  land: { name: '사뿐히 착지하기', how: '살짝 뛰고, 무릎을 굽혀 조용히 내려요', good: '착지 충격 줄이기', view: 'side', n: 5, max: 10, pace: 3600,
+    kf: [[0, {}], [.18, { s: 18, t: 36, tr: 22, a: -25 }], [.32, { dy: 16, a: 150 }], [.44, { s: 20, t: 48, tr: 26, a: 80 }], [.75, { s: 20, t: 48, tr: 26, a: 80 }], [1, {}]],
+    step(s, f, now) {
+      if (f.hipY == null || f.footY == null || f.knee == null) return;
+      const T = s.tor || (s.tor = f.torso);
+      if (!s.ph || s.ph === 'stand') {
+        if (f.knee > 150 && f.lean < 25) { const e = s.hy == null ? 1 : .25; const hy = s.hy == null ? f.hipY : s.hy, fy = s.fy == null ? f.footY : s.fy; if (Math.abs(f.hipY - hy) < .08 * T) { s.hy = hy + (f.hipY - hy) * e; s.fy = fy + (f.footY - fy) * e; s.tor = T + (f.torso - T) * .2; } s.ph = 'stand'; }
+        if (s.hy == null) return;
+        if ((s.hy - f.hipY) / T > .1 && (s.fy - f.footY) / T > .07) { s.ph = 'air'; s.t0 = now; }
+      } else if (s.ph === 'air') {
+        if ((s.fy - f.footY) / T < .06) { s.ph = 'hit'; s.t1 = now; s.min = f.knee; s.leans = [f.lean]; } else if (now - s.t0 > 1500) { s.ph = null; s.hy = s.fy = null; }
+      } else if (s.ph === 'hit') {
+        s.min = Math.min(s.min, f.knee); s.leans.push(f.lean);
+        if (now - s.t1 > 550) { s.ph = 'back'; if (s.min > 145) return '무릎을 더 굽히며 내려요'; if (s.leans.at(-1) > 60) return '가슴을 들고 멈춰요'; return 1; }
+      } else if (f.knee > 150) { s.ph = 'stand'; }
+    } },
+  reach: { name: '팔 귀 옆까지 올리기', how: '팔을 쭉 펴서 귀 옆까지 힘차게 올려요', good: '팔로 끌어올리기', view: 'any', n: 10, max: 16, pace: 2000,
+    kf: [[0, { a: 5 }], [.35, { a: 172 }], [.6, { a: 172 }], [1, { a: 5 }]],
+    step(s, f) {
+      const a = f.arm; if (a == null) return;
+      if (s.ph !== 'up') { if (a < 65) s.ph = 'low'; else if (s.ph === 'low' && a > 85) { s.ph = 'up'; s.max = a; s.el = f.elbow; } return; }
+      if (a > s.max) { s.max = a; s.el = f.elbow; }
+      if (a < 65) { s.ph = 'low'; if (s.max < 148) return '귀 옆까지 쭉 올려요'; return s.el != null && s.el < 135 ? '팔꿈치를 쭉 펴요' : 1; }
+    } },
+  knee: { name: '무릎 높이 올리기', how: '한 발씩, 무릎을 배꼽보다 높이 올려요', good: '공중에서 몸 말기', view: 'side', n: 10, max: 16, pace: 1800,
+    kf: [[0, {}], [.4, { u: 105, w: 0, a: 45 }], [.55, { u: 105, w: 0, a: 45 }], [1, {}]],
+    step(s, f) {
+      const hs = (f.hips || []).filter(x => x != null); if (!hs.length) return; const h = Math.min(...hs);
+      if (s.ph !== 'up') { if (h > 150) s.ph = 'low'; else if (s.ph === 'low' && h < 138) { s.ph = 'up'; s.min = h; } return; }
+      s.min = Math.min(s.min, h);
+      if (h > 150) { s.ph = 'low'; return s.min <= 108 ? 1 : '무릎을 더 높이 올려요'; }
+    } },
+  balance: { name: '한 발로 서기', how: '한 발을 들고 버텨요. 다음은 반대 발', good: '균형 잡기', view: 'any', n: 16, max: 24, pace: 1000, hold: true,
+    kf: [[0, { u: 42, w: -35, a: 78 }], [.5, { u: 48, w: -35, a: 84, tr: 2 }], [1, { u: 42, w: -35, a: 78 }]],
+    step(s, f, now, dt) {
+      if (!f.ank || !f.torso) return; const d = (f.ank[1] - f.ank[0]) / f.torso;   // + 면 왼발이 들림
+      const up = Math.abs(d) > .2 ? (d > 0 ? 0 : 1) : null; s.leg = s.leg || [0, 0];
+      if (up == null) return s.good ? '한 발을 들어요' : undefined;
+      if (f.lean > 28) return '몸을 똑바로 세워요';
+      const half = s.goal / 2; if (s.leg[up] >= half) return '이제 반대 발을 들어요';
+      s.leg[up] += dt; return { hold: dt };
+    } },
+  plank: { name: '팔 펴고 버티기', how: '엎드려 팔을 쭉 펴고, 몸을 일자로 버텨요', good: '손 짚고 버티는 힘', view: 'plank', n: 15, max: 30, pace: 1000, hold: true,
+    raw: b => ({ an: [26, 106], hip: [66, 90 - b], sh: [104, 74], hand: [104, 108], kn: [46, 98 - b / 2], head: [117, 68] }),
+    step(s, f, now, dt) {
+      if (f.lean == null || f.lean < 55) return s.good ? '다시 엎드려 팔을 펴요' : undefined;
+      if (f.elbow != null && f.elbow < 145) return '팔꿈치를 쭉 펴요';
+      if (f.hipAng != null && f.hipAng < 150) return '엉덩이를 어깨와 한 줄로 맞춰요';
+      return { hold: dt };
+    } },
+};
+const WARM = ['knee', 'sit', 'balance', 'land'];
+// 움직이는 시범 그림: 관절 각도로 몸을 세운다 (옆모습)
+function figPts(d, p) {
+  if (d.raw) return d.raw(Math.sin(p * Math.PI * 2) * 1.2);
+  let i = 0; while (i < d.kf.length - 2 && p > d.kf[i + 1][0]) i++;
+  const [t0, a0] = d.kf[i], [t1, b0] = d.kf[i + 1], A = { ...P0, ...a0 }, B = { ...P0, ...b0 };
+  let q = clamp((p - t0) / (t1 - t0 || 1), 0, 1); q = q * q * (3 - 2 * q);
+  const o = {}; for (const k in P0) o[k] = A[k] + (B[k] - A[k]) * q;
+  const r = x => x * Math.PI / 180, an = [60 - 4, 118 - o.dy], kn = [an[0] + 25 * Math.sin(r(o.s)), an[1] - 25 * Math.cos(r(o.s))];
+  const hip = [kn[0] - 25 * Math.sin(r(o.t)), kn[1] - 25 * Math.cos(r(o.t))], sh = [hip[0] + 35 * Math.sin(r(o.tr)), hip[1] - 35 * Math.cos(r(o.tr))];
+  const out = { an, kn, hip, sh, hand: [sh[0] + 32 * Math.sin(r(o.a)), sh[1] + 32 * Math.cos(r(o.a))], head: [sh[0] + 12 * Math.sin(r(o.tr)), sh[1] - 12 * Math.cos(r(o.tr))] };
+  if (o.u) { out.kn2 = [hip[0] + 25 * Math.sin(r(o.u)), hip[1] + 25 * Math.cos(r(o.u))]; out.an2 = [out.kn2[0] + 25 * Math.sin(r(o.w)), out.kn2[1] + 25 * Math.cos(r(o.w))]; }
+  return out;
+}
+function drawFig(cv, id, now, ink) {
+  const d = DR[id], c = cv.getContext('2d'), k = cv.width / 130, g = figPts(d, (now % d.pace) / d.pace);
+  c.clearRect(0, 0, cv.width, cv.height); c.save(); c.scale(k, k); c.translate(65, 122); c.scale(.8, .8); c.translate(-65, -122); c.lineCap = c.lineJoin = 'round';
+  const L = (pts, col, w) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.stroke(); };
+  L([[14, 122], [116, 122]], 'rgb(128 128 128/.35)', 3);
+  if (g.kn2) L([g.hip, g.kn2, g.an2], '#e88a63', 7);
+  L([g.an, g.kn, g.hip, g.sh], ink, 8); L([g.sh, g.hand], '#c4572e', 7);
+  c.fillStyle = ink; c.beginPath(); c.arc(g.head[0], g.head[1], 8.5, 0, 7); c.fill(); c.restore();
+}
+(function demoLoop() {
+  const now = performance.now();
+  document.querySelectorAll('canvas[data-fig]').forEach(cv => { if (cv.offsetParent) drawFig(cv, cv.dataset.fig, now, cv.dataset.ink || '#191512'); });
+  requestAnimationFrame(demoLoop);
+})();
+
+let LV = null;   // 진행 중인 연습
+const drillLog = () => LS.get('acro-drill', []);
+function goalOf(id) { const d = DR[id], l = drillLog().filter(x => x.id === id && x.chk).at(-1); return l ? clamp(l.good >= l.n ? l.n + (d.hold ? 4 : 2) : l.n, d.n, d.max) : d.n; }
+function liveFrame(lm, w, h) {
+  const f = makeFrame(0, lm, w, h); if (!lm) return f;
+  const A = (a, b, c) => { const [p, q, r] = [a, b, c].map(i => ({ x: lm[i].x * w, y: lm[i].y * h, v: lm[i].v })); return Math.min(p.v, q.v, r.v) < .5 ? null : angAt(p, q, r); };
+  f.hips = [A(11, 23, 25), A(12, 24, 26)];
+  if (lm[27].v > .4 && lm[28].v > .4) f.ank = [lm[27].y * h, lm[28].y * h];
+  f.wide = f.shw && f.torso ? f.shw / f.torso : null;
+  return f;
+}
+function liveAdvice(lm, f, view) {
+  if (!lm || quality(lm) < .45 || !f.ok) return '몸이 다 보이게 서요';
+  if (view !== 'plank' && (lm[0].v < .4 || Math.max(lm[27].v, lm[28].v) < .5 || Math.max(lm[27].y, lm[28].y) > .99)) return '한 걸음 뒤로 가요';
+  if (view === 'side' && f.wide > .62) return '옆으로 돌아서요';
+  return null;
+}
+async function startLive(list, why) {
+  stopPlay(); eStop(); stopCam(); document.querySelectorAll('.sheet').forEach(x => x.hidden = true);
+  if (LV) LV.dead = true;
+  LV = { list, why, i: 0, dead: false, cam: false, tot: 0, part: 0, stream: null }; const me = LV;
+  show('sLive'); $('#lEnd').hidden = true; drawMute(); intro();
+  try {
+    if (!navigator.mediaDevices) throw 0;
+    const st = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'user' }, width: { ideal: 640 }, height: { ideal: 480 } } });
+    if (me.dead) return st.getTracks().forEach(t => t.stop());
+    me.stream = st; const c = $('#lcam'); c.srcObject = st; await c.play().catch(() => {}); me.cam = true;
+    const back = st.getVideoTracks()[0].getSettings().facingMode === 'environment'; $('#sLive').classList.toggle('mir', !back);
+    try { me.lock = await navigator.wakeLock?.request('screen'); } catch {}
+    camLoop(me);
+  } catch { if (!me.dead) { me.cam = false; $('#lHow2').textContent = '카메라를 못 써서 박자만 세어 드려요. 자세는 볼 수 없어요.'; } }
+}
+function stopLive() {
+  if (!LV) return; const L = LV; L.dead = true; LV = null; clearInterval(L.pace); clearTimeout(L.auto);
+  if (L.stream) L.stream.getTracks().forEach(t => t.stop()); $('#lcam').srcObject = null; try { L.lock?.release(); } catch {}
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+}
+const cur = () => LV && LV.list[LV.i];
+function intro() {
+  const id = cur(), d = DR[id], me = LV; me.st = 'intro'; me.s = null;
+  $('#lIntro').hidden = false; $('#lFig').dataset.fig = $('#lMini').dataset.fig = id;
+  $('#lStep').hidden = me.list.length < 2; $('#lStep').textContent = `${me.i + 1} / ${me.list.length}`;
+  $('#lName').textContent = d.name; $('#lHow').textContent = d.how;
+  $('#lHow2').textContent = d.view === 'side' ? '폰을 세우고 두세 걸음 뒤에서, 옆으로 서요' : d.view === 'plank' ? '폰을 바닥에 세우고, 옆모습이 보이게 엎드려요' : '폰을 세우고 두세 걸음 뒤에 서요';
+  const n = goalOf(id); $('#lGo').textContent = `시작 · ${n}${d.hold ? '초' : '번'}`; $('#lSkip').hidden = me.list.length < 2;
+  say(`${d.name}. ${d.how}`);
+  clearTimeout(me.auto); if (me.i > 0) me.auto = setTimeout(() => { if (LV === me && me.st === 'intro') go(); }, 5500);
+}
+function go() {
+  const me = LV, id = cur(), d = DR[id]; clearTimeout(me.auto);
+  me.s = { id, goal: goalOf(id), good: 0, part: 0 }; me.st = 'find'; me.okAt = 0; me.last = performance.now(); me.lost = 0;
+  $('#lIntro').hidden = true; paintCount(); setMsg(me.cam ? '몸이 다 보이게 서요' : '박자에 맞춰 따라 해요', false);
+  if (!me.cam) {   // 카메라를 못 쓰면 박자만 센다
+    me.st = 'pace'; me.s.blind = true; clearInterval(me.pace);
+    me.pace = setInterval(() => { if (LV !== me || me.st !== 'pace') return clearInterval(me.pace); d.hold ? addHold(1) : addRep(); }, d.pace);
+  }
+}
+function setMsg(t, ok) { const m = $('#lMsg'); m.textContent = t; m.classList.toggle('ok', !!ok); }
+function paintCount() { const s = LV.s; $('#lNum').textContent = Math.floor(s.good + 1e-6); $('#lOf').textContent = `/ ${s.goal}${DR[s.id].hold ? '초' : '번'}`; $('#lBar').style.width = Math.min(100, s.good / s.goal * 100) + '%'; }
+function flash() { const n = $('#lNum'); n.classList.remove('hit'); void n.offsetWidth; n.classList.add('hit'); }
+function addRep() { const s = LV.s; s.good++; paintCount(); flash(); beep(true); if (s.good >= s.goal) return finishOne(); say(NUM[s.good] || String(s.good)); if (!s.blind) setMsg('좋아요!', true); }
+function addHold(dt) { const s = LV.s, b = Math.floor(s.good); s.good += dt; paintCount(); if (!s.blind) setMsg('좋아요, 그대로!', true); if (s.good >= s.goal) return finishOne(); if (Math.floor(s.good) !== b && Math.floor(s.good) % 5 === 0) say(`${Math.floor(s.good)}초`); }
+function cue(t, now) { const s = LV.s; setMsg(t, false); if (!s.cAt || now - s.cAt > 2600 || s.cT !== t) { if (!s.cAt || now - s.cAt > 1200) { s.cAt = now; s.cT = t; say(t); } } }
+function finishOne() {
+  const me = LV, s = me.s, d = DR[s.id]; clearInterval(me.pace); me.st = 'rest'; beep(true);
+  const L = drillLog(); L.push({ t: Date.now(), id: s.id, n: s.goal, good: Math.floor(s.good + 1e-6), part: s.part, chk: !s.blind }); LS.set('acro-drill', L.slice(-200));
+  const D0 = LS.get('acro-days', []); if (!D0.includes(today0())) { D0.push(today0()); LS.set('acro-days', D0.slice(-90)); }
+  me.part += s.part;
+  if (me.i < me.list.length - 1) { say('잘했어요! 다음'); me.i++; setTimeout(() => { if (LV === me) intro(); }, 900); return; }
+  const warm = me.why === 'warm', nx = goalOf(s.id), u = d.hold ? '초' : '번';
+  $('#lEndT').textContent = warm ? '몸이 준비됐어요!' : s.blind ? `${s.goal}${u} 끝!` : `바른 자세 ${s.goal}${u} 해냈어요!`;
+  $('#lEndS').textContent = warm ? '이제 찍어 볼까요?' : s.blind ? '카메라가 없어서 자세는 확인하지 못했어요.' : [s.part ? `${s.part}번은 자세가 달라서 세지 않았어요.` : '', nx > s.goal ? `다음 목표는 ${nx}${u}!` : ''].filter(Boolean).join(' ') || '아주 깔끔했어요.';
+  const shoot = warm || (focus && focus.fix);
+  $('#lNext').textContent = shoot ? (warm ? '찍으러 가기' : '다시 찍어서 확인하기') : '다른 연습 하기';
+  $('#lNext').onclick = () => { stopLive(); if (shoot) { mode = 'detail'; startCam(); } else { show('sHome'); openDrills(); } };
+  $('#lEnd').hidden = false; say($('#lEndT').textContent);
+}
+async function camLoop(me) {
+  const c = $('#lcam'), cv = $('#lcv');
+  while (busy || camBusy) await new Promise(r => setTimeout(r, 30));
+  let p; try { p = await getPose(); if (precise) p.setOptions({ modelComplexity: 1 }); if (p.reset) p.reset(); } catch { me.cam = false; return; }
+  while (!me.dead) {
+    if (c.readyState < 2 || !c.videoWidth) { await new Promise(r => setTimeout(r, 60)); continue; }
+    camBusy = true; let lm = null;
+    try { out = null; await p.send({ image: c }); lm = conv(out); } catch {}
+    camBusy = false; if (me.dead) break;
+    const w = c.videoWidth, h = c.videoHeight; if (cv.width !== w) { cv.width = w; cv.height = h; }
+    const x = cv.getContext('2d'); x.clearRect(0, 0, w, h);
+    if (lm && quality(lm) > .4) skel(x, lm.map(q => ({ x: q.x * w, y: q.y * h, v: q.v })), Math.max(4, w / 110));
+    tick(me, lm, w, h, performance.now());
+    await new Promise(r => requestAnimationFrame(r));
+  }
+  if (precise) p.setOptions({ modelComplexity: 2 });
+}
+function tick(me, lm, w, h, now) {
+  if (me.st !== 'find' && me.st !== 'run') return;
+  const s = me.s, d = DR[s.id], f = liveFrame(lm, w, h), adv = liveAdvice(lm, f, d.view), dt = Math.min(.4, (now - me.last) / 1000); me.last = now;
+  if (me.st === 'find') {
+    if (adv) { me.okAt = 0; return cue(adv, now); }
+    if (!me.okAt) { me.okAt = now; setMsg('좋아요, 그대로 있어요', true); }
+    if (now - me.okAt > 700) { me.st = 'run'; setMsg('시작!', true); say('시작!'); }
+    return;
+  }
+  // 하는 동안에는 몸이 1.5초 넘게 안 보일 때만 말한다
+  if (!f.ok || quality(lm) < .4) { me.lost = me.lost || now; if (now - me.lost > 1500) cue('몸이 다 보이게 서요', now); return; }
+  me.lost = 0;
+  const r = d.step(s, f, now, dt);
+  if (r === 1) addRep(); else if (r && r.hold) addHold(r.hold); else if (typeof r === 'string') { if (!d.hold) s.part++; cue(r, now); }
+}
+function drawMute() { $('#lMute').textContent = mute ? '소리 켜기' : '소리 끄기'; $('#lMute').setAttribute('aria-pressed', String(mute)); }
+$('#lMute').onclick = () => { mute = !mute; LS.set('acro-mute', mute); if (mute && 'speechSynthesis' in window) speechSynthesis.cancel(); drawMute(); };
+$('#lGo').onclick = go;
+$('#lSkip').onclick = () => { const me = LV; if (!me) return; clearTimeout(me.auto); if (me.i < me.list.length - 1) { me.i++; intro(); } else { stopLive(); mode = 'detail'; startCam(); } };
+$('#lStop').onclick = () => { stopLive(); show('sHome'); };
+$('#lEndHome').onclick = () => { stopLive(); show('sHome'); };
+document.addEventListener('visibilitychange', () => { if (document.hidden && LV) { stopLive(); show('sHome'); } });
+function openDrills() {
+  const L = drillLog(), first = focus && focus.d, ids = Object.keys(DR).sort((a, b) => (b === first) - (a === first));
+  $('#drList').innerHTML = ids.map(id => { const d = DR[id], n = L.filter(x => x.id === id && x.chk).reduce((a, x) => a + x.good, 0), u = d.hold ? '초' : '번';
+    return `<button class="dr" data-id="${id}"><canvas data-fig="${id}" width="156" height="156"></canvas><span><b>${d.name}</b><small>${id === first ? '지금 고칠 점에 딱 맞아요' : d.good}${n ? ` · 바른 자세 ${n}${u}` : ''}</small></span></button>`; }).join('');
+  $('#drills').hidden = false;
+}
+$('#drList').addEventListener('click', e => { const b = e.target.closest('.dr'); if (b) { $('#drills').hidden = true; goDrill(b.dataset.id); } });
+$('#drills').addEventListener('click', e => { if (e.target.id === 'drills' || e.target.id === 'drX') $('#drills').hidden = true; });
+
 (function boot() {
   const onLive = location.hostname.endsWith('github.io') || location.hostname === 'localhost';
   if (!onLive) {
@@ -2375,7 +2745,10 @@ $('#tell').onclick = async () => {
       $('#a2hs').hidden = false;
     }
     $('#a2hsX').onclick = () => { $('#a2hs').hidden = true; try { localStorage.setItem('acro-a2hs', '1'); } catch {} };
+    const dq = new URLSearchParams(location.search).get('drill');
+    if (DR[dq]) { window.history.replaceState(null, '', location.pathname); show('sHome'); startLive([dq], 'drill'); return; }
     const m = new URLSearchParams(location.search).get('mode');
+    if (m === 'drill') { window.history.replaceState(null, '', location.pathname); show('sHome'); openDrills(); return; }
     if (m === 'quick' || m === 'detail') {
       window.history.replaceState(null, "", location.pathname);
       mode = m; $('#modeName').textContent = MODE_NAME[mode];
